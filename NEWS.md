@@ -1,5 +1,11 @@
 # tidynpt 0.0.0.9000
 
+* Downloads and the package cache are checked against the release's MD5
+  checksum (`archive_md5` in `tracker_releases()`). A mismatched cached
+  archive is downloaded again; a mismatched download is rejected and not
+  cached. Downloads allow at least 10 minutes.
+* `tracker_clear_cache()` removes downloaded archives.
+
 * `tracker_releases()` lists each release's default data file, codebook, and
   fishing source variables. `get_tracker()`, `tracker_codebook()`, and
   `estimate_tracker()` read these instead of fixed 2025 names.

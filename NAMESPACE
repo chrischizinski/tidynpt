@@ -3,6 +3,7 @@
 export(estimate_tracker)
 export(get_tracker)
 export(load_tracker_variables)
+export(tracker_clear_cache)
 export(tracker_codebook)
 export(tracker_releases)
 importFrom(rlang,"%||%")

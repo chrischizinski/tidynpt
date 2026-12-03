@@ -8,7 +8,9 @@ tracker_releases()
 }
 \value{
 A tibble with one row per participation year, field dates, and
-  links to NORC's project page, public-use archive, and report. The
+  links to NORC's project page, public-use archive, and report.
+  `archive_md5` is the MD5 checksum of the official archive, used to
+  verify downloads and the package cache. The
   remaining columns name the release's default data file and codebook
   within the archive, and the source variables that [estimate_tracker()]
   uses for fishing participation and first-time fishing.
