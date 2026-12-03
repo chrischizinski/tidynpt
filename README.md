@@ -58,4 +58,10 @@ fishing counts. Its national estimates reproduce NORC's published totals for
 participants ages 6 and older, participants ages 16 and older, and first-time
 participants ages 6 and older after rounding to the nearest thousand.
 
+The public file has no replicate weights or design variables, so the package
+does not report standard errors. Each estimate instead carries `n_eff`, Kish's
+effective sample size from the case weights. Treat a small `n_eff` as a sign
+that a group is too thin to estimate reliably. NORC's report publishes margins
+of sampling error for the national totals.
+
 [Source data and documentation](https://www.norc.org/research/projects/national-participation-tracker-fishing-hunting-wildlife-watching.html)
