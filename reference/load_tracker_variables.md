@@ -17,7 +17,9 @@ load_tracker_variables(year = NULL, path = NULL, member = NULL)
 - path:
 
   Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit to use
-  the cached archive or download it from NORC.
+  the cached archive or download it from NORC. A cached archive whose
+  MD5 checksum differs from the release's \`archive_md5\` is downloaded
+  again, and a download that doesn't match is rejected.
 
 - member:
 

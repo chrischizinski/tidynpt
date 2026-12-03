@@ -52,7 +52,9 @@
 
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
-to use the cached archive or download it from NORC.</p></dd>
+to use the cached archive or download it from NORC. A cached archive
+whose MD5 checksum differs from the release's `archive_md5` is
+downloaded again, and a download that doesn't match is rejected.</p></dd>
 
 
 <dt id="arg-variables">variables<a class="anchor" aria-label="anchor" href="#arg-variables"></a></dt>

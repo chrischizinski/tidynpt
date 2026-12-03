@@ -2,6 +2,15 @@
 
 ## tidynpt 0.0.0.9000
 
+- Downloads and the package cache are checked against the release’s MD5
+  checksum (`archive_md5` in
+  [`tracker_releases()`](https://chrischizinski.github.io/tidynpt/reference/tracker_releases.md)).
+  A mismatched cached archive is downloaded again; a mismatched download
+  is rejected and not cached. Downloads allow at least 10 minutes.
+
+- [`tracker_clear_cache()`](https://chrischizinski.github.io/tidynpt/reference/tracker_clear_cache.md)
+  removes downloaded archives.
+
 - [`tracker_releases()`](https://chrischizinski.github.io/tidynpt/reference/tracker_releases.md)
   lists each release’s default data file, codebook, and fishing source
   variables.

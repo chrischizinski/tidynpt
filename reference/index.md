@@ -10,5 +10,7 @@
   : Browse National Participation Tracker variables
 - [`tracker_codebook()`](https://chrischizinski.github.io/tidynpt/reference/tracker_codebook.md)
   : Read NORC's public-use codebook
+- [`tracker_clear_cache()`](https://chrischizinski.github.io/tidynpt/reference/tracker_clear_cache.md)
+  : Remove downloaded tracker archives
 - [`estimate_tracker()`](https://chrischizinski.github.io/tidynpt/reference/estimate_tracker.md)
   : Estimate fishing participation counts
