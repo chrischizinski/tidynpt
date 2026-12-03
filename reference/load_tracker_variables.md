@@ -1,0 +1,33 @@
+# Browse National Participation Tracker variables
+
+Browse National Participation Tracker variables
+
+## Usage
+
+``` r
+load_tracker_variables(year = NULL, path = NULL, member = NULL)
+```
+
+## Arguments
+
+- year:
+
+  Participation year. Omit to use the latest known release.
+
+- path:
+
+  Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit to use
+  the cached archive or download it from NORC.
+
+- member:
+
+  Exact archive member path. Required when the ZIP contains more than
+  one supported data file and no release default matches. Each release
+  defaults to the \`data_file\` listed by \[tracker_releases()\]; for
+  2025, the labeled SPSS file.
+
+## Value
+
+A tibble with one row per source variable and columns for its name,
+embedded label, and storage type. Labels absent from the source file are
+returned as missing values.
