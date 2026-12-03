@@ -64,4 +64,8 @@ effective sample size from the case weights. Treat a small `n_eff` as a sign
 that a group is too thin to estimate reliably. NORC's report publishes margins
 of sampling error for the national totals.
 
+To check those benchmarks against your own copy of the archive, set
+`TIDYNPT_ARCHIVE` to the ZIP's path before running the tests. Without it,
+the benchmark tests are skipped.
+
 [Source data and documentation](https://www.norc.org/research/projects/national-participation-tracker-fishing-hunting-wildlife-watching.html)
