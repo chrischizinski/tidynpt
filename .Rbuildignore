@@ -4,3 +4,4 @@
 ^justfile$
 ^LICENSE\.md$
 ^\.github$
+^docs$
