@@ -1,7 +1,9 @@
 #' List National Participation Tracker releases
 #'
 #' @return A tibble with one row per participation year, field dates, and
-#'   links to NORC's project page, public-use archive, and report. The
+#'   links to NORC's project page, public-use archive, and report.
+#'   `archive_md5` is the MD5 checksum of the official archive, used to
+#'   verify downloads and the package cache. The
 #'   remaining columns name the release's default data file and codebook
 #'   within the archive, and the source variables that [estimate_tracker()]
 #'   uses for fishing participation and first-time fishing.
@@ -27,6 +29,7 @@ tracker_releases <- function() {
       "/content/dam/norc-org/pdf2026/",
       "2025-National-Participation-Tracker-Report_final_112026.pdf"
     ),
+    archive_md5 = "3c06b31277a4e7912c2242ca97d1dc8c",
     data_file = "NORC_TRACKER_PUF_2026.sav",
     codebook_file = "NORC_TRACKER_PUF_2026_CODEBOOK.xlsx",
     fished_variable = "USFISH",

@@ -2,7 +2,9 @@
 #'
 #' @param year Participation year. Omit to use the latest known release.
 #' @param path Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
-#'   to use the cached archive or download it from NORC.
+#'   to use the cached archive or download it from NORC. A cached archive
+#'   whose MD5 checksum differs from the release's `archive_md5` is
+#'   downloaded again, and a download that doesn't match is rejected.
 #' @param variables Optional tidyselect expression for source columns.
 #' @param member Exact archive member path. Required when the ZIP contains
 #'   more than one supported data file and no release default matches.
@@ -81,12 +83,21 @@ tracker_path <- function(release, path) {
   cache <- tools::R_user_dir("tidynpt", "cache")
   path <- file.path(cache, basename(archive_url))
   if (file.exists(path)) {
-    return(path)
+    if (tracker_md5(path) == release$archive_md5) {
+      return(path)
+    }
+    cli::cli_inform(c(
+      "i" = "The cached {year} archive doesn't match the release checksum.",
+      "i" = "Downloading it again."
+    ))
   }
 
   dir.create(cache, recursive = TRUE, showWarnings = FALSE)
   staged <- tempfile(tmpdir = cache, fileext = ".zip")
   on.exit(unlink(staged), add = TRUE)
+  # R's default 60-second timeout can expire on slow connections.
+  old <- options(timeout = max(600, getOption("timeout")))
+  on.exit(options(old), add = TRUE)
   tryCatch(
     {
       status <- utils::download.file(
@@ -98,8 +109,11 @@ tracker_path <- function(release, path) {
       if (status != 0L) {
         cli::cli_abort("The download returned status {.val {status}}.")
       }
-      if (length(tracker_members(staged)) == 0L) {
-        cli::cli_abort("The downloaded ZIP contains no supported data files.")
+      if (tracker_md5(staged) != release$archive_md5) {
+        cli::cli_abort(c(
+          "The download doesn't match the published {year} archive.",
+          "i" = "NORC may have revised the file, or the transfer was incomplete."
+        ))
       }
     },
     error = function(error) {
@@ -113,7 +127,9 @@ tracker_path <- function(release, path) {
       )
     }
   )
-  if (!file.rename(staged, path) && !file.exists(path)) {
+  # file.rename() can't replace an existing file on Windows.
+  unlink(path)
+  if (!file.rename(staged, path)) {
     cli::cli_abort(c(
       "Couldn't save the NORC archive to {.file {path}}.",
       "i" = "Check cache directory permissions or supply a local ZIP with {.arg path}."
@@ -191,4 +207,8 @@ extract_tracker_file <- function(path, member, directory) {
     ))
   }
   extracted
+}
+
+tracker_md5 <- function(path) {
+  unname(tools::md5sum(path))
 }

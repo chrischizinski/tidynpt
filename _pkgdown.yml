@@ -9,4 +9,5 @@ reference:
       - get_tracker
       - load_tracker_variables
       - tracker_codebook
+      - tracker_clear_cache
       - estimate_tracker
