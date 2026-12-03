@@ -73,3 +73,23 @@ test_that("an unreadable ZIP identifies the archive and supported formats", {
     transform = function(lines) sub(archive, "broken.zip", lines, fixed = TRUE)
   )
 })
+
+test_that("a ZIP defaults to the release's listed data file", {
+  # NORC ships the same records in several formats. The release table, not
+  # the order of files in the archive, decides which one is read by default.
+  directory <- withr::local_tempdir()
+  default <- tracker_releases()$data_file
+  haven::write_sav(
+    tibble::tibble(PERSONID = 1),
+    file.path(directory, default)
+  )
+  writeLines(c("PERSONID", "2"), file.path(directory, "aaa-first.csv"))
+  archive <- file.path(directory, "public-use.zip")
+  zip::zipr(archive, file.path(directory, c("aaa-first.csv", default)))
+
+  expect_identical(as.numeric(get_tracker(path = archive)$PERSONID), 1)
+})
+
+test_that("an unsupported year is rejected before any file is read", {
+  expect_snapshot(get_tracker(year = 2019, path = "unused.zip"), error = TRUE)
+})

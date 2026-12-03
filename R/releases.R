@@ -1,7 +1,10 @@
 #' List National Participation Tracker releases
 #'
 #' @return A tibble with one row per participation year, field dates, and
-#'   links to NORC's project page, public-use archive, and report.
+#'   links to NORC's project page, public-use archive, and report. The
+#'   remaining columns name the release's default data file and codebook
+#'   within the archive, and the source variables that [estimate_tracker()]
+#'   uses for fishing participation and first-time fishing.
 #' @export
 #' @examples
 #' tracker_releases()
@@ -23,6 +26,26 @@ tracker_releases <- function() {
       source,
       "/content/dam/norc-org/pdf2026/",
       "2025-National-Participation-Tracker-Report_final_112026.pdf"
-    )
+    ),
+    data_file = "NORC_TRACKER_PUF_2026.sav",
+    codebook_file = "NORC_TRACKER_PUF_2026_CODEBOOK.xlsx",
+    fished_variable = "USFISH",
+    first_time_variable = "FISHFIRST25"
   )
+}
+
+tracker_release <- function(year = NULL) {
+  releases <- tracker_releases()
+  year <- year %||% max(releases$year)
+  index <- match(year, releases$year)
+  if (length(index) != 1L || is.na(index)) {
+    cli::cli_abort(
+      c(
+        "{.arg year} must be a single supported participation year.",
+        "i" = "Available years: {.val {releases$year}}."
+      ),
+      call = rlang::caller_env()
+    )
+  }
+  releases[index, ]
 }

@@ -6,7 +6,8 @@
 #' @param variables Optional tidyselect expression for source columns.
 #' @param member Exact archive member path. Required when the ZIP contains
 #'   more than one supported data file and no release default matches.
-#'   The 2025 release defaults to the labeled SPSS file.
+#'   Each release defaults to the `data_file` listed by [tracker_releases()];
+#'   for 2025, the labeled SPSS file.
 #' @return A tibble with the source file's rows and column names. SPSS
 #'   variable labels, value labels, and user-defined missing codes are
 #'   retained when present. CSV column types are inferred across all rows.
@@ -17,11 +18,12 @@ get_tracker <- function(
   variables = NULL,
   member = NULL
 ) {
-  path <- tracker_path(year, path)
+  release <- tracker_release(year)
+  path <- tracker_path(release, path)
   extension <- tolower(tools::file_ext(path))
 
   if (extension == "zip") {
-    member <- tracker_member(path, member)
+    member <- tracker_member(path, member, release$data_file)
     directory <- tempfile("tidynpt-")
     on.exit(unlink(directory, recursive = TRUE), add = TRUE)
     path <- extract_tracker_file(path, member, directory)
@@ -59,19 +61,7 @@ get_tracker <- function(
   data[unname(selected)]
 }
 
-tracker_path <- function(year, path) {
-  releases <- tracker_releases()
-  if (is.null(year)) {
-    year <- max(releases$year)
-  }
-  index <- match(year, releases$year)
-  if (length(index) != 1L || is.na(index)) {
-    cli::cli_abort(c(
-      "{.arg year} must be a single supported participation year.",
-      "i" = "Available years: {.val {releases$year}}."
-    ))
-  }
-
+tracker_path <- function(release, path) {
   if (!is.null(path)) {
     if (!rlang::is_string(path) || !nzchar(path)) {
       cli::cli_abort("{.arg path} must be a single nonempty file path.")
@@ -86,7 +76,8 @@ tracker_path <- function(year, path) {
     return(path)
   }
 
-  archive_url <- releases$archive_url[[index]]
+  year <- release$year
+  archive_url <- release$archive_url
   cache <- tools::R_user_dir("tidynpt", "cache")
   path <- file.path(cache, basename(archive_url))
   if (file.exists(path)) {
@@ -156,7 +147,7 @@ tracker_members <- function(path) {
   members[supported & !grepl("(^|/)__MACOSX/", members)]
 }
 
-tracker_member <- function(path, member) {
+tracker_member <- function(path, member, default) {
   members <- tracker_members(path)
   if (length(members) == 0L) {
     cli::cli_abort(c(
@@ -165,7 +156,6 @@ tracker_member <- function(path, member) {
     ))
   }
   if (is.null(member)) {
-    default <- "NORC_TRACKER_PUF_2026.sav"
     if (sum(members == default) == 1L) {
       return(default)
     }
