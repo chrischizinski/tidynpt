@@ -2,3 +2,5 @@
 ^\.claude$
 ^_pkgdown\.yml$
 ^justfile$
+^LICENSE\.md$
+^\.github$
