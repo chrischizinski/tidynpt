@@ -26,6 +26,7 @@ Imports:
 Suggests:
     testthat (>= 3.2.0),
     withr,
+    writexl,
     zip
 Config/testthat/edition: 3
 RoxygenNote: 7.3.3
