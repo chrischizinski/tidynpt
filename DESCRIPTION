@@ -1,0 +1,29 @@
+Package: tidynpt
+Title: Tidy Tools for National Participation Tracker Data
+Version: 0.0.0.9000
+Authors@R: person("Chris", "Chizinski", email = "chris.chizinski@gmail.com",
+    role = c("aut", "cre"))
+Description: Imports public-use data from NORC's National Participation
+    Tracker into tibbles and exposes variable metadata available in the
+    source files. Supports local files and caches downloads from NORC.
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports:
+    cli,
+    dplyr,
+    haven,
+    readr,
+    readxl,
+    rlang,
+    tibble,
+    tidyr,
+    tidyselect,
+    tools,
+    utils
+Suggests:
+    testthat (>= 3.2.0),
+    withr,
+    zip
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3

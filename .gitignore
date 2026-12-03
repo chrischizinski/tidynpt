@@ -1,0 +1,17 @@
+# R artifacts
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# OS artifacts
+.DS_Store
+
+# Build artifacts
+/*.Rcheck/
+/*.tar.gz
+docs/
+
+# Local development
+.ai/
+.claude/

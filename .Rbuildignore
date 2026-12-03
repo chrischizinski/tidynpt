@@ -1,0 +1,3 @@
+^\.ai$
+^_pkgdown\.yml$
+^justfile$

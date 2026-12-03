@@ -1,0 +1,32 @@
+# ZIP imports allow a specific member to be selected
+
+    Code
+      get_tracker(path = archive)
+    Condition
+      Error in `tracker_member()`:
+      ! The ZIP contains multiple supported data files.
+      i Set `member` to an exact archive member: 'a.csv' and 'b.csv'.
+
+# a failed download tells users how to open a local archive
+
+    Code
+      get_tracker()
+    Condition
+      Error in `tracker_path()`:
+      ! Couldn't download a usable NORC archive for 2025.
+      i Source: <https://www.norc.org/content/dam/norc-org/datasets/NORC_TRACKER_PUF_2026.zip>.
+      i If you have the ZIP, supply its local file path with `path`.
+      Caused by error in `utils::download.file()`:
+      ! Simulated network failure.
+
+# an unreadable ZIP identifies the archive and supported formats
+
+    Code
+      get_tracker(path = archive)
+    Condition
+      Error in `tracker_zip_entries()`:
+      ! Couldn't open 'broken.zip' as a ZIP archive.
+      i Check that the ZIP is intact or download a fresh copy from NORC.
+      Caused by error in `utils::unzip()`:
+      ! zip file 'broken.zip' cannot be opened
+

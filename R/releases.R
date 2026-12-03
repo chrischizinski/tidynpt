@@ -1,0 +1,28 @@
+#' List National Participation Tracker releases
+#'
+#' @return A tibble with one row per participation year, field dates, and
+#'   links to NORC's project page, public-use archive, and report.
+#' @export
+#' @examples
+#' tracker_releases()
+tracker_releases <- function() {
+  source <- "https://www.norc.org"
+  tibble::tibble(
+    year = 2025L,
+    field_start = as.Date("2026-06-16"),
+    field_end = as.Date("2026-07-13"),
+    project_url = paste0(
+      source,
+      "/research/projects/national-participation-tracker-fishing-hunting-wildlife-watching.html"
+    ),
+    archive_url = paste0(
+      source,
+      "/content/dam/norc-org/datasets/NORC_TRACKER_PUF_2026.zip"
+    ),
+    report_url = paste0(
+      source,
+      "/content/dam/norc-org/pdf2026/",
+      "2025-National-Participation-Tracker-Report_final_112026.pdf"
+    )
+  )
+}

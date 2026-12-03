@@ -1,0 +1,82 @@
+#' Estimate 2025 fishing participation counts
+#'
+#' @param data A tibble of 2025 person records from [get_tracker()], optionally
+#'   grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
+#'   and relevant fishing response columns. Use SPSS, Stata, or SAS data for
+#'   estimation. NORC's CSV contains response labels as strings.
+#' @param measure A fishing measure. Use `"fished"` for 2025 participation
+#'   or `"first_time"` for first-time participation in 2025.
+#' @param min_age Minimum age, either 6 or 16. All released person records
+#'   are eligible for the 6+ universe, including children with unknown
+#'   exact age. The 16+ universe uses known ages.
+#'
+#' @return An ungrouped tibble with one row per group and a weighted count
+#'   of affirmative responses, plus the number of eligible sampled records
+#'   and affirmative responses. The point estimate uses NORC's case weight.
+#'   The release supplies no variance inputs for calculating uncertainty.
+#' @export
+estimate_tracker <- function(
+  data,
+  measure = c("fished", "first_time"),
+  min_age = 6L
+) {
+  measure <- match.arg(measure)
+  if (!rlang::is_scalar_integerish(min_age) || !min_age %in% c(6L, 16L)) {
+    cli::cli_abort("{.arg min_age} must be either {.val 6} or {.val 16}.")
+  }
+
+  response <- switch(measure, fished = "USFISH", first_time = "FISHFIRST25")
+  required <- c("PERSONID", "AGE", "PERWGT", response)
+  missing <- setdiff(required, names(data))
+  if (length(missing) > 0L) {
+    cli::cli_abort(c(
+      "The data is missing columns required for {.val {measure}}.",
+      "x" = "Missing columns: {.field {missing}}.",
+      "i" = "Include these columns when importing with {.fn get_tracker}."
+    ))
+  }
+  if (anyNA(data$PERSONID) || anyDuplicated(data$PERSONID) > 0L) {
+    cli::cli_abort(c(
+      "{.field PERSONID} must be present and unique for each row.",
+      "i" = "Check for missing IDs or joins that produce multiple rows per person."
+    ))
+  }
+  if (
+    !is.numeric(data$PERWGT) ||
+      any(!is.finite(data$PERWGT) | data$PERWGT < 0)
+  ) {
+    cli::cli_abort(c(
+      "{.field PERWGT} must contain finite, nonnegative case weights.",
+      "i" = "Use the case weights from the original person records."
+    ))
+  }
+  if (
+    !is.numeric(data$AGE) ||
+      !is.numeric(data[[response]]) ||
+      any(!data[[response]] %in% c(0, 1, 99, NA_real_))
+  ) {
+    cli::cli_abort(
+      c(
+        "{.field AGE} or {.field {response}} contains invalid response data.",
+        "i" = "Use numeric age and the original response codes (0, 1, 99, or NA).",
+        "i" = "Import SPSS, Stata, or SAS data with {.fn get_tracker}."
+      )
+    )
+  }
+
+  if (min_age == 16L) {
+    data <- dplyr::filter(data, .data$AGE >= 16, .data$AGE <= 90)
+  }
+  data |>
+    dplyr::summarise(
+      estimate = sum(.data$PERWGT[.data[[response]] %in% 1]),
+      sample_n = dplyr::n(),
+      affirmative_n = sum(.data[[response]] %in% 1),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      year = 2025L,
+      measure = .env$measure,
+      min_age = as.integer(.env$min_age)
+    )
+}
