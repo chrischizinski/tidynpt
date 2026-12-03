@@ -1,3 +1,4 @@
 ^\.ai$
+^\.claude$
 ^_pkgdown\.yml$
 ^justfile$
