@@ -1,4 +1,5 @@
 ^\.ai$
+^\.claude$
 ^_pkgdown\.yml$
 ^justfile$
 ^LICENSE\.md$
