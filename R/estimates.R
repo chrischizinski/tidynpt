@@ -13,7 +13,15 @@
 #' @return An ungrouped tibble with one row per group and a weighted count
 #'   of affirmative responses, plus the number of eligible sampled records
 #'   and affirmative responses. The point estimate uses NORC's case weight.
-#'   The release supplies no variance inputs for calculating uncertainty.
+#'
+#'   `n_eff` is Kish's effective sample size for the eligible records,
+#'   `sum(PERWGT)^2 / sum(PERWGT^2)`. It equals `sample_n` when weights are
+#'   equal and falls further below it as weights become more variable. Use it
+#'   to flag groups too thin to support a reliable estimate. It is not a
+#'   standard error: it reflects weighting alone and ignores NORC's TrueNorth
+#'   calibration and the clustering of children within households. The
+#'   release supplies no replicate weights or design variables, so design-based
+#'   uncertainty cannot be calculated.
 #' @export
 estimate_tracker <- function(
   data,
@@ -71,6 +79,7 @@ estimate_tracker <- function(
     dplyr::summarise(
       estimate = sum(.data$PERWGT[.data[[response]] %in% 1]),
       sample_n = dplyr::n(),
+      n_eff = sum(.data$PERWGT)^2 / sum(.data$PERWGT^2),
       affirmative_n = sum(.data[[response]] %in% 1),
       .groups = "drop"
     ) |>
