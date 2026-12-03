@@ -1,3 +1,7 @@
+url: https://chrischizinski.github.io/tidynpt/
+template:
+  bootstrap: 5
+
 reference:
   - title: Releases and data
     contents:
