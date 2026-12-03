@@ -1,14 +1,17 @@
-#' Estimate 2025 fishing participation counts
+#' Estimate fishing participation counts
 #'
-#' @param data A tibble of 2025 person records from [get_tracker()], optionally
+#' @param data A tibble of person records from [get_tracker()], optionally
 #'   grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
 #'   and relevant fishing response columns. Use SPSS, Stata, or SAS data for
 #'   estimation. NORC's CSV contains response labels as strings.
-#' @param measure A fishing measure. Use `"fished"` for 2025 participation
-#'   or `"first_time"` for first-time participation in 2025.
+#' @param measure A fishing measure. Use `"fished"` for participation in the
+#'   release year or `"first_time"` for first-time participation in that year.
 #' @param min_age Minimum age, either 6 or 16. All released person records
 #'   are eligible for the 6+ universe, including children with unknown
 #'   exact age. The 16+ universe uses known ages.
+#' @param year Participation year of `data`. It sets the source variables
+#'   for `measure` and the `year` column of the result. Omit to use the
+#'   latest known release.
 #'
 #' @return An ungrouped tibble with one row per group and a weighted count
 #'   of affirmative responses, plus the number of eligible sampled records
@@ -26,14 +29,20 @@
 estimate_tracker <- function(
   data,
   measure = c("fished", "first_time"),
-  min_age = 6L
+  min_age = 6L,
+  year = NULL
 ) {
   measure <- match.arg(measure)
+  release <- tracker_release(year)
   if (!rlang::is_scalar_integerish(min_age) || !min_age %in% c(6L, 16L)) {
     cli::cli_abort("{.arg min_age} must be either {.val 6} or {.val 16}.")
   }
 
-  response <- switch(measure, fished = "USFISH", first_time = "FISHFIRST25")
+  response <- switch(
+    measure,
+    fished = release$fished_variable,
+    first_time = release$first_time_variable
+  )
   required <- c("PERSONID", "AGE", "PERWGT", response)
   missing <- setdiff(required, names(data))
   if (length(missing) > 0L) {
@@ -84,7 +93,7 @@ estimate_tracker <- function(
       .groups = "drop"
     ) |>
     dplyr::mutate(
-      year = 2025L,
+      year = release$year,
       measure = .env$measure,
       min_age = as.integer(.env$min_age)
     )

@@ -11,10 +11,11 @@ tracker_codebook <- function(
   table = c("variables", "values")
 ) {
   table <- match.arg(table)
-  path <- tracker_path(year, path)
+  release <- tracker_release(year)
+  path <- tracker_path(release, path)
   if (tolower(tools::file_ext(path)) == "zip") {
     member <- tracker_zip_entries(path)
-    member <- member[basename(member) == "NORC_TRACKER_PUF_2026_CODEBOOK.xlsx"]
+    member <- member[basename(member) == release$codebook_file]
     if (length(member) != 1L) {
       cli::cli_abort(c(
         "Couldn't identify a single NORC codebook in {.file {basename(path)}}.",

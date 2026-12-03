@@ -42,3 +42,20 @@ test_that("effective sample size shrinks only as weights become unequal", {
   expect_lt(result$n_eff, 1.01)
   expect_lt(result$n_eff, result$sample_n)
 })
+
+test_that("the release year sets the response variables and labels results", {
+  data <- tibble::tibble(
+    PERSONID = 1:2,
+    AGE = 30,
+    PERWGT = 4,
+    USFISH = c(1, 0)
+  )
+  release <- tracker_releases()
+  result <- estimate_tracker(data, year = release$year)
+  expect_identical(result$year, release$year)
+  expect_identical(result, estimate_tracker(data))
+
+  # Data from a year the package does not know must not be labeled as the
+  # latest release.
+  expect_snapshot(estimate_tracker(data, year = 2019), error = TRUE)
+})

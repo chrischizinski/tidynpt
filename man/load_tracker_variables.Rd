@@ -14,7 +14,8 @@ to use the cached archive or download it from NORC.}
 
 \item{member}{Exact archive member path. Required when the ZIP contains
 more than one supported data file and no release default matches.
-The 2025 release defaults to the labeled SPSS file.}
+Each release defaults to the `data_file` listed by [tracker_releases()];
+for 2025, the labeled SPSS file.}
 }
 \value{
 A tibble with one row per source variable and columns for its

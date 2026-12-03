@@ -2,22 +2,31 @@
 % Please edit documentation in R/estimates.R
 \name{estimate_tracker}
 \alias{estimate_tracker}
-\title{Estimate 2025 fishing participation counts}
+\title{Estimate fishing participation counts}
 \usage{
-estimate_tracker(data, measure = c("fished", "first_time"), min_age = 6L)
+estimate_tracker(
+  data,
+  measure = c("fished", "first_time"),
+  min_age = 6L,
+  year = NULL
+)
 }
 \arguments{
-\item{data}{A tibble of 2025 person records from [get_tracker()], optionally
+\item{data}{A tibble of person records from [get_tracker()], optionally
 grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
 and relevant fishing response columns. Use SPSS, Stata, or SAS data for
 estimation. NORC's CSV contains response labels as strings.}
 
-\item{measure}{A fishing measure. Use `"fished"` for 2025 participation
-or `"first_time"` for first-time participation in 2025.}
+\item{measure}{A fishing measure. Use `"fished"` for participation in the
+release year or `"first_time"` for first-time participation in that year.}
 
 \item{min_age}{Minimum age, either 6 or 16. All released person records
 are eligible for the 6+ universe, including children with unknown
 exact age. The 16+ universe uses known ages.}
+
+\item{year}{Participation year of `data`. It sets the source variables
+for `measure` and the `year` column of the result. Omit to use the
+latest known release.}
 }
 \value{
 An ungrouped tibble with one row per group and a weighted count
@@ -34,5 +43,5 @@ An ungrouped tibble with one row per group and a weighted count
   uncertainty cannot be calculated.
 }
 \description{
-Estimate 2025 fishing participation counts
+Estimate fishing participation counts
 }

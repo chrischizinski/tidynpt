@@ -1,5 +1,12 @@
 # tidynpt 0.0.0.9000
 
+* `tracker_releases()` lists each release's default data file, codebook, and
+  fishing source variables. `get_tracker()`, `tracker_codebook()`, and
+  `estimate_tracker()` read these instead of fixed 2025 names.
+* `estimate_tracker()` gains `year` to name the release of the data. It sets
+  the source variables and the result's `year` column, and unknown years are
+  rejected.
+
 * Import and estimation errors give more context and suggest how to recover.
   Failed downloads explain how to open a local ZIP with `path`.
 

@@ -30,3 +30,12 @@
       Caused by error in `utils::unzip()`:
       ! zip file 'broken.zip' cannot be opened
 
+# an unsupported year is rejected before any file is read
+
+    Code
+      get_tracker(year = 2019, path = "unused.zip")
+    Condition
+      Error in `get_tracker()`:
+      ! `year` must be a single supported participation year.
+      i Available years: 2025.
+
