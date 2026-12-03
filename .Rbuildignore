@@ -1,3 +1,5 @@
 ^\.ai$
 ^_pkgdown\.yml$
 ^justfile$
+^LICENSE\.md$
+^\.github$
