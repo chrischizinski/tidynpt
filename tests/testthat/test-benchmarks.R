@@ -72,3 +72,30 @@ test_that("NORC's nonresponse codes become NA without changing estimates", {
     )
   }
 })
+
+test_that("labels are clean and complete in each value representation", {
+  skip_on_cran()
+  path <- local_archive()
+  columns <- c("PERSONID", "AGE", "PERWGT", "USFISH", "FISHFIRST25", "SCHOOL")
+  labelled <- get_tracker(path = path, variables = tidyselect::all_of(columns))
+  factors <- get_tracker(
+    path = path,
+    variables = tidyselect::all_of(columns),
+    values = "labels"
+  )
+
+  # The SPSS file cuts this label at 60 characters; the workbook completes it.
+  expect_identical(
+    names(attr(labelled$SCHOOL, "labels"))[[4]],
+    "Vocational or technical school or some college credit, but no degree"
+  )
+  expect_identical(levels(factors$USFISH), c("No", "Yes"))
+
+  # Weighted counts of the factor agree with the estimator's total.
+  anglers <- sum(factors$PERWGT[factors$USFISH %in% "Yes"])
+  expect_identical(round(anglers, -3), 50392000)
+  expect_identical(
+    estimate_tracker(get_tracker(path = path, values = "codes"))$estimate,
+    estimate_tracker(labelled)$estimate
+  )
+})

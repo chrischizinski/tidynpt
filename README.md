@@ -52,8 +52,26 @@ people |>
 
 The archive has one row per released person. `PERSONID` identifies a person
 and `ID` identifies their household. `LINENUM` distinguishes adult
-respondents from the children they report on. The default import preserves
-NORC column names and response codes, including reserved codes and blanks.
+respondents from the children they report on. The import keeps NORC's
+column names and numeric response codes. Values NORC labels as nonresponse,
+such as `99 - DON'T KNOW/SKIPPED/REFUSED`, become `NA`, so summaries such as
+`mean()` leave them out; set `reserved = "keep"` to keep them. Value labels
+drop NORC's code prefix (`"1 - Yes"` becomes `"Yes"`).
+
+Choose how labelled columns are returned with `values`: `"labelled"` (the
+default) keeps codes with labels attached, `"codes"` returns plain numbers,
+and `"labels"` returns factors. `tracker_as_factor()` converts selected
+columns after import, for example to group by region while keeping
+responses numeric.
+
+```r
+people |>
+  tracker_as_factor(AFWA_REGION) |>
+  dplyr::count(AFWA_REGION, wt = PERWGT)
+
+get_tracker(path = path, variables = c(PERWGT, USFISH), values = "labels") |>
+  dplyr::filter(USFISH == "Yes")
+```
 
 Omit `path` to use the package cache or download from NORC. Set `member`
 to read another data file in the archive. NORC's CSV contains text response

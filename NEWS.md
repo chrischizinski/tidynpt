@@ -1,5 +1,13 @@
 # tidynpt 0.0.0.9000
 
+* `get_tracker()` gains `values` to return labelled columns as labelled codes
+  (`"labelled"`, the default), plain numbers (`"codes"`), or factors
+  (`"labels"`). Value labels drop the code prefix NORC writes into them, so
+  `"1 - Yes"` becomes `"Yes"`. Labels the SPSS file cuts at 60 characters
+  are completed from the release ZIP's codebook workbook.
+* New `tracker_reserved_to_na()` and `tracker_as_factor()` apply the
+  nonresponse and factor conversions to selected columns after import.
+
 * `get_tracker()` gains `reserved`. By default (`"na"`), values that NORC
   labels as nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED`, become
   `NA`, and their value labels are removed. NORC's 2025 file stores these

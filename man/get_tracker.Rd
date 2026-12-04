@@ -9,7 +9,8 @@ get_tracker(
   path = NULL,
   variables = NULL,
   member = NULL,
-  reserved = c("na", "keep")
+  reserved = c("na", "keep"),
+  values = c("labelled", "codes", "labels")
 )
 }
 \arguments{
@@ -30,11 +31,22 @@ for 2025, the labeled SPSS file.}
 \item{reserved}{How to return NORC's nonresponse codes. `"na"`, the
 default, replaces them with `NA` so that summaries such as `mean()` and
 `sum()` leave them out. `"keep"` returns the source codes unchanged.}
+
+\item{values}{How to return labelled response columns. `"labelled"`,
+the default, keeps the numeric codes with their value labels attached.
+`"codes"` returns plain numbers, with labels available from
+[tracker_codebook()]. `"labels"` returns factors, as
+[tracker_as_factor()] describes.}
 }
 \value{
 A tibble with the source file's rows and column names. Variable
-  and value labels are retained when present. CSV column types are
-  inferred across all rows.
+  labels are retained when present. CSV column types are inferred across
+  all rows, and CSV columns hold NORC's label text as stored.
+
+  Value labels drop the code prefix NORC writes into them, so `"1 - Yes"`
+  becomes `"Yes"`. NORC's SPSS file cuts value labels at 60 characters.
+  When the data come from the release ZIP, those labels are completed
+  from the ZIP's codebook workbook.
 
   With `reserved = "na"`, a value becomes `NA` when its value label marks
   it as nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED` in most

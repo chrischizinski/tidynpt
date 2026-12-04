@@ -76,7 +76,7 @@ estimate_tracker <- function(
       c(
         "{.field AGE} or {.field {response}} contains invalid response data.",
         "i" = "Use numeric age and the original response codes (0, 1, 99, or NA).",
-        "i" = "Import SPSS, Stata, or SAS data with {.fn get_tracker}."
+        "i" = "Import SPSS, Stata, or SAS data with {.fn get_tracker} and {.code values = \"labelled\"} or {.code \"codes\"}."
       )
     )
   }
