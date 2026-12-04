@@ -25,6 +25,13 @@
 #'   calibration and the clustering of children within households. The
 #'   release supplies no replicate weights or design variables, so design-based
 #'   uncertainty cannot be calculated.
+#'
+#'   `deff` is the design effect from weighting, `sample_n / n_eff`, which
+#'   equals `1 + CV^2` of the weights. A value of 2 means the weights cost
+#'   half the sample. It shares the limits of `n_eff`. The
+#'   [weighted analysis article](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
+#'   shows how to compute standard errors with srvyr and why to read them
+#'   with care.
 #' @export
 estimate_tracker <- function(
   data,
@@ -89,6 +96,7 @@ estimate_tracker <- function(
       estimate = sum(.data$PERWGT[.data[[response]] %in% 1]),
       sample_n = dplyr::n(),
       n_eff = sum(.data$PERWGT)^2 / sum(.data$PERWGT^2),
+      deff = .data$sample_n / .data$n_eff,
       affirmative_n = sum(.data[[response]] %in% 1),
       .groups = "drop"
     ) |>

@@ -86,8 +86,11 @@ participants ages 6 and older after rounding to the nearest thousand.
 The public file has no replicate weights or design variables, so the package
 does not report standard errors. Each estimate instead carries `n_eff`, Kish's
 effective sample size from the case weights. Treat a small `n_eff` as a sign
-that a group is too thin to estimate reliably. NORC's report publishes margins
-of sampling error for the national totals.
+that a group is too thin to estimate reliably. `deff`, which is
+`sample_n / n_eff`, gives the same information as a design effect. NORC's
+report publishes margins of sampling error for the national totals. The
+[weighted analysis article](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
+shows how to get standard errors with srvyr and what they leave out.
 
 To check those benchmarks against your own copy of the archive, set
 `TIDYNPT_ARCHIVE` to the ZIP's path before running the tests. Without it,

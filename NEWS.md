@@ -1,5 +1,12 @@
 # tidynpt 0.0.0.9000
 
+* `estimate_tracker()` gains `deff`, the design effect from weighting
+  (`sample_n / n_eff`).
+* New article on weighted analysis with srvyr: how to reproduce
+  `estimate_tracker()`, filter the survey design rather than the data, keep
+  nonresponse in denominators, and read standard errors from the case weight
+  alone with care.
+
 * New `tracker_lookup()` searches variable names and question text, and
   optionally response labels, from the codebook without reading the data.
 * `tracker_codebook(table = "values")` gains `value_num`, `value_type`
