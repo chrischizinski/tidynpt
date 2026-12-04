@@ -3,14 +3,27 @@
 #' @inheritParams get_tracker
 #' @param table Return one row per source variable (`"variables"`) or per
 #'   response code within a source variable (`"values"`).
-#' @return A tibble. Response codes are returned as character strings.
+#' @return A tibble.
+#'
+#'   The variables table has one row per data column, with its name, NORC's
+#'   full question text as `label`, and its position in the data file.
+#'
+#'   The values table has one row per response code. `value` and
+#'   `value_label` are NORC's code and label as published, with the code as
+#'   text. The package adds three columns: `value_num`, the code as a number
+#'   (`NA` if the code is not numeric); `value_type`, `"nonresponse"` for
+#'   codes [get_tracker()] turns into `NA` by default and `"response"`
+#'   otherwise; and `label_clean`, the label without NORC's code prefix, as
+#'   [get_tracker()] returns it. Columns without value labels, such as day
+#'   and trip counts, have no rows. In 2025 the workbook omits the
+#'   nonresponse code of six columns that the SPSS file labels.
 #' @export
 tracker_codebook <- function(
   year = NULL,
   path = NULL,
   table = c("variables", "values")
 ) {
-  table <- match.arg(table)
+  table <- rlang::arg_match(table)
   release <- tracker_release(year)
   path <- tracker_path(release, path)
   if (tolower(tools::file_ext(path)) == "zip") {
@@ -43,7 +56,16 @@ tracker_codebook <- function(
       value_label = .data[["Value Label"]]
     ) |>
     tidyr::fill("name") |>
-    dplyr::filter(!is.na(.data$value))
+    dplyr::filter(!is.na(.data$value)) |>
+    dplyr::mutate(
+      value_num = suppressWarnings(as.numeric(.data$value)),
+      value_type = dplyr::if_else(
+        grepl(reserved_label, .data$value_label, ignore.case = TRUE),
+        "nonresponse",
+        "response"
+      ),
+      label_clean = strip_prefix_text(.data$value_label, .data$value_num)
+    )
 }
 
 #' @importFrom rlang .data .env

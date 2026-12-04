@@ -1,5 +1,14 @@
 # tidynpt 0.0.0.9000
 
+* New `tracker_lookup()` searches variable names and question text, and
+  optionally response labels, from the codebook without reading the data.
+* `tracker_codebook(table = "values")` gains `value_num`, `value_type`
+  (`"nonresponse"` for codes `get_tracker()` turns into `NA`), and
+  `label_clean` (the label as `get_tracker()` returns it). Existing columns
+  are unchanged.
+* `load_tracker_variables()` is deprecated. It read the whole data file to
+  list names and labels; use `tracker_codebook()` or `tracker_lookup()`.
+
 * `get_tracker()` gains `values` to return labelled columns as labelled codes
   (`"labelled"`, the default), plain numbers (`"codes"`), or factors
   (`"labels"`). Value labels drop the code prefix NORC writes into them, so

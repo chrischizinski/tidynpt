@@ -16,6 +16,7 @@ Imports:
     cli,
     dplyr,
     haven,
+    lifecycle,
     readr,
     readxl,
     rlang,
