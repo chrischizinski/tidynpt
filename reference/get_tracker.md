@@ -5,7 +5,13 @@ Read National Participation Tracker microdata
 ## Usage
 
 ``` r
-get_tracker(year = NULL, path = NULL, variables = NULL, member = NULL)
+get_tracker(
+  year = NULL,
+  path = NULL,
+  variables = NULL,
+  member = NULL,
+  reserved = c("na", "keep")
+)
 ```
 
 ## Arguments
@@ -32,8 +38,29 @@ get_tracker(year = NULL, path = NULL, variables = NULL, member = NULL)
   defaults to the \`data_file\` listed by \[tracker_releases()\]; for
   2025, the labeled SPSS file.
 
+- reserved:
+
+  How to return NORC's nonresponse codes. \`"na"\`, the default,
+  replaces them with \`NA\` so that summaries such as \`mean()\` and
+  \`sum()\` leave them out. \`"keep"\` returns the source codes
+  unchanged.
+
 ## Value
 
-A tibble with the source file's rows and column names. SPSS variable
-labels, value labels, and user-defined missing codes are retained when
-present. CSV column types are inferred across all rows.
+A tibble with the source file's rows and column names. Variable and
+value labels are retained when present. CSV column types are inferred
+across all rows.
+
+With \`reserved = "na"\`, a value becomes \`NA\` when its value label
+marks it as nonresponse, such as \`99 - DON'T KNOW/SKIPPED/REFUSED\` in
+most 2025 response columns and \`999\` in \`AGE\` and \`TS_DISTANCE\`.
+That value label is removed. In NORC's CSV, cells holding such a label
+become \`NA\`. SPSS user-defined missing codes also become \`NA\`. Other
+codes are kept, including \`77 - Unsure\`, the \`AGE\` top code \`90\`,
+and values in columns without value labels. In 2025, \`OBSERVE_TRIPS\`
+holds unlabeled \`999\` values that NORC does not document, and these
+are kept. NORC's SAS data file has no value labels, so its nonresponse
+codes are kept.
+
+With \`reserved = "keep"\`, codes are returned as stored, and SPSS
+user-defined missing codes are retained with their \`na_values\`.
