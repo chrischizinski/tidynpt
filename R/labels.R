@@ -67,18 +67,21 @@ strip_code_prefix <- function(x) {
   if (is.null(labels)) {
     return(x)
   }
-  text <- names(labels)
+  names(labels) <- strip_prefix_text(names(labels), unname(labels))
+  attr(x, "labels") <- labels
+  x
+}
+
+strip_prefix_text <- function(text, codes) {
   prefix <- regmatches(text, regexec(code_prefix, text))
   code <- vapply(
     prefix,
     \(match) if (length(match) == 0L) NA_real_ else as.numeric(match[[2]]),
     numeric(1)
   )
-  repeats_code <- !is.na(code) & code == unname(labels)
+  repeats_code <- !is.na(code) & !is.na(codes) & code == codes
   text[repeats_code] <- sub(code_prefix, "", text[repeats_code])
-  names(labels) <- text
-  attr(x, "labels") <- labels
-  x
+  text
 }
 
 # The SPSS file cuts value labels at 60 characters. NORC's workbook has the

@@ -35,12 +35,22 @@ test_that("effective sample size shrinks only as weights become unequal", {
     USFISH = c(1, 0, 0, 1)
   )
   expect_equal(estimate_tracker(equal)$n_eff, 4)
+  expect_equal(estimate_tracker(equal)$deff, 1)
 
   # One dominant weight leaves the estimate resting on about one record.
   skewed <- dplyr::mutate(equal, PERWGT = c(1000, 1, 1, 1))
   result <- estimate_tracker(skewed)
   expect_lt(result$n_eff, 1.01)
   expect_lt(result$n_eff, result$sample_n)
+  # The design effect is the share of the sample lost to weighting, 1 plus
+  # the squared coefficient of variation of the weights, here close to the
+  # four records.
+  weights <- skewed$PERWGT
+  expect_equal(
+    result$deff,
+    1 + mean((weights - mean(weights))^2) / mean(weights)^2
+  )
+  expect_gt(result$deff, 3.9)
 })
 
 test_that("the release year sets the response variables and labels results", {
@@ -92,7 +102,7 @@ test_that("estimates are the same whether nonresponse is NA or kept", {
     ),
     path
   )
-  numbers <- c("estimate", "sample_n", "n_eff", "affirmative_n")
+  numbers <- c("estimate", "sample_n", "n_eff", "deff", "affirmative_n")
   for (min_age in c(6L, 16L)) {
     for (measure in c("fished", "first_time")) {
       estimates <- lapply(c("na", "keep"), \(reserved) {

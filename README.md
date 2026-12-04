@@ -26,8 +26,7 @@ Use a local copy of the 2025 release to browse variables and response codes.
 ```r
 path <- "NORC_TRACKER_PUF_2026.zip"
 
-tracker_codebook(path = path) |>
-  dplyr::filter(grepl("fish", label, ignore.case = TRUE))
+tracker_lookup("fish", path = path)
 
 tracker_codebook(path = path, table = "values") |>
   dplyr::filter(name == "USFISH")
@@ -75,9 +74,9 @@ get_tracker(path = path, variables = c(PERWGT, USFISH), values = "labels") |>
 
 Omit `path` to use the package cache or download from NORC. Set `member`
 to read another data file in the archive. NORC's CSV contains text response
-labels. Use one of the statistical file formats for estimation. Use `load_tracker_variables()`
-for the labels embedded in a particular data file and `tracker_codebook()`
-for the published variable and response-code tables.
+labels. Use one of the statistical file formats for estimation. Use `tracker_lookup()` to
+search variable names and question text, and `tracker_codebook()` for the
+published variable and response-code tables.
 
 The 2025 archive releases AFWA regions. The estimator returns case-weighted
 fishing counts. Its national estimates reproduce NORC's published totals for
@@ -87,8 +86,11 @@ participants ages 6 and older after rounding to the nearest thousand.
 The public file has no replicate weights or design variables, so the package
 does not report standard errors. Each estimate instead carries `n_eff`, Kish's
 effective sample size from the case weights. Treat a small `n_eff` as a sign
-that a group is too thin to estimate reliably. NORC's report publishes margins
-of sampling error for the national totals.
+that a group is too thin to estimate reliably. `deff`, which is
+`sample_n / n_eff`, gives the same information as a design effect. NORC's
+report publishes margins of sampling error for the national totals. The
+[weighted analysis article](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
+shows how to get standard errors with srvyr and what they leave out.
 
 To check those benchmarks against your own copy of the archive, set
 `TIDYNPT_ARCHIVE` to the ZIP's path before running the tests. Without it,
