@@ -13,9 +13,19 @@
 #' @param reserved How to return NORC's nonresponse codes. `"na"`, the
 #'   default, replaces them with `NA` so that summaries such as `mean()` and
 #'   `sum()` leave them out. `"keep"` returns the source codes unchanged.
+#' @param values How to return labelled response columns. `"labelled"`,
+#'   the default, keeps the numeric codes with their value labels attached.
+#'   `"codes"` returns plain numbers, with labels available from
+#'   [tracker_codebook()]. `"labels"` returns factors, as
+#'   [tracker_as_factor()] describes.
 #' @return A tibble with the source file's rows and column names. Variable
-#'   and value labels are retained when present. CSV column types are
-#'   inferred across all rows.
+#'   labels are retained when present. CSV column types are inferred across
+#'   all rows, and CSV columns hold NORC's label text as stored.
+#'
+#'   Value labels drop the code prefix NORC writes into them, so `"1 - Yes"`
+#'   becomes `"Yes"`. NORC's SPSS file cuts value labels at 60 characters.
+#'   When the data come from the release ZIP, those labels are completed
+#'   from the ZIP's codebook workbook.
 #'
 #'   With `reserved = "na"`, a value becomes `NA` when its value label marks
 #'   it as nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED` in most
@@ -35,14 +45,20 @@ get_tracker <- function(
   path = NULL,
   variables = NULL,
   member = NULL,
-  reserved = c("na", "keep")
+  reserved = c("na", "keep"),
+  values = c("labelled", "codes", "labels")
 ) {
   reserved <- rlang::arg_match(reserved)
+  values <- rlang::arg_match(values)
   release <- tracker_release(year)
   path <- tracker_path(release, path)
   extension <- tolower(tools::file_ext(path))
+  codebook <- NULL
 
   if (extension == "zip") {
+    if (values != "codes") {
+      codebook <- release_codebook(release, path)
+    }
     member <- tracker_member(path, member, release$data_file)
     directory <- tempfile("tidynpt-")
     on.exit(unlink(directory, recursive = TRUE), add = TRUE)
@@ -87,16 +103,34 @@ get_tracker <- function(
     selected <- tidyselect::eval_select(variables, data, allow_rename = FALSE)
     data <- data[unname(selected)]
   }
+  if (!is.null(codebook)) {
+    data <- complete_labels(data, codebook)
+  }
   if (reserved == "na") {
     data[] <- lapply(data, reserved_to_na)
   }
+  data[] <- switch(
+    values,
+    labelled = lapply(data, strip_code_prefix),
+    codes = lapply(data, haven::zap_labels, user_na = TRUE),
+    labels = lapply(data, label_to_factor)
+  )
   data
+}
+
+release_codebook <- function(release, archive) {
+  members <- basename(tracker_zip_entries(archive))
+  if (!release$codebook_file %in% members) {
+    return(NULL)
+  }
+  tracker_codebook(year = release$year, path = archive, table = "values")
 }
 
 # NORC labels nonresponse as, for example, "99 - DON'T KNOW/SKIPPED/REFUSED".
 # Matching the label text rather than the number leaves real values that
-# share a code alone, such as an age of 99 or 77 days.
-reserved_label <- "^\\s*-?\\d+\\s+-\\s+.*SKIPPED/REFUSED\\s*$"
+# share a code alone, such as an age of 99 or 77 days. The code prefix is
+# optional so the rule also applies once prefixes have been removed.
+reserved_label <- "^\\s*(-?\\d+\\s+-\\s+)?(DON.T KNOW/)?SKIPPED/REFUSED\\s*$"
 
 reserved_to_na <- function(x) {
   if (is.character(x)) {

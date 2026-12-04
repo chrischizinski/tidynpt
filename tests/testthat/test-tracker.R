@@ -86,10 +86,7 @@ test_that("labelled nonresponse codes become NA by default", {
   expect_identical(as.numeric(data$AGE), c(40, 90, NA))
   expect_identical(as.numeric(data$F_SONAR), c(1, 77, NA))
   # Labels other than nonresponse, and the variable label, are untouched.
-  expect_identical(
-    attr(data$USFISH, "labels"),
-    c("0 - No" = 0, "1 - Yes" = 1)
-  )
+  expect_identical(attr(data$USFISH, "labels"), c(No = 0, Yes = 1))
   expect_identical(attr(data$USFISH, "label"), "Did you fish?")
   expect_identical(attr(data$AGE, "labels"), c("90 years old or older" = 90))
   # Unsure is an answer, and 99 trips is a count, not a code.
