@@ -1,5 +1,14 @@
 # tidynpt 0.0.0.9000
 
+* `get_tracker()` gains `reserved`. By default (`"na"`), values that NORC
+  labels as nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED`, become
+  `NA`, and their value labels are removed. NORC's 2025 file stores these
+  codes as ordinary values, so a plain `mean()` counted them as answers.
+  SPSS user-defined missing codes also become `NA`. `77 - Unsure`, the `AGE`
+  top code `90`, and columns without value labels are unchanged. Use
+  `reserved = "keep"` for the source codes. `estimate_tracker()` results are
+  the same either way (breaking change).
+
 * Downloads and the package cache are checked against the release's MD5
   checksum (`archive_md5` in `tracker_releases()`). A mismatched cached
   archive is downloaded again; a mismatched download is rejected and not

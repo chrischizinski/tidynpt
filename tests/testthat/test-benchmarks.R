@@ -47,3 +47,28 @@ test_that("each statistical file format gives the same estimate", {
     )
   }
 })
+
+test_that("NORC's nonresponse codes become NA without changing estimates", {
+  skip_on_cran()
+  path <- local_archive()
+  people <- benchmark_columns(path)
+  kept <- get_tracker(
+    path = path,
+    variables = c(PERSONID, AGE, PERWGT, USFISH, FISHFIRST25),
+    reserved = "keep"
+  )
+
+  # A plain mean of the default read leaves out 99, the share NORC's
+  # respondents answered; the kept codes inflate it.
+  expect_equal(mean(people$USFISH, na.rm = TRUE), 0.311, tolerance = 1e-3)
+  expect_gt(mean(kept$USFISH, na.rm = TRUE), 0.47)
+  expect_identical(sum(is.na(people$AGE)), 129L)
+
+  numbers <- c("estimate", "sample_n", "n_eff", "affirmative_n")
+  for (min_age in c(6L, 16L)) {
+    expect_identical(
+      estimate_tracker(people, min_age = min_age)[numbers],
+      estimate_tracker(kept, min_age = min_age)[numbers]
+    )
+  }
+})

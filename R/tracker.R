@@ -10,16 +10,34 @@
 #'   more than one supported data file and no release default matches.
 #'   Each release defaults to the `data_file` listed by [tracker_releases()];
 #'   for 2025, the labeled SPSS file.
-#' @return A tibble with the source file's rows and column names. SPSS
-#'   variable labels, value labels, and user-defined missing codes are
-#'   retained when present. CSV column types are inferred across all rows.
+#' @param reserved How to return NORC's nonresponse codes. `"na"`, the
+#'   default, replaces them with `NA` so that summaries such as `mean()` and
+#'   `sum()` leave them out. `"keep"` returns the source codes unchanged.
+#' @return A tibble with the source file's rows and column names. Variable
+#'   and value labels are retained when present. CSV column types are
+#'   inferred across all rows.
+#'
+#'   With `reserved = "na"`, a value becomes `NA` when its value label marks
+#'   it as nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED` in most
+#'   2025 response columns and `999` in `AGE` and `TS_DISTANCE`. That value
+#'   label is removed. In NORC's CSV, cells holding such a label become `NA`.
+#'   SPSS user-defined missing codes also become `NA`. Other codes are kept,
+#'   including `77 - Unsure`, the `AGE` top code `90`, and values in columns
+#'   without value labels. In 2025, `OBSERVE_TRIPS` holds unlabeled `999`
+#'   values that NORC does not document, and these are kept. NORC's SAS data
+#'   file has no value labels, so its nonresponse codes are kept.
+#'
+#'   With `reserved = "keep"`, codes are returned as stored, and SPSS
+#'   user-defined missing codes are retained with their `na_values`.
 #' @export
 get_tracker <- function(
   year = NULL,
   path = NULL,
   variables = NULL,
-  member = NULL
+  member = NULL,
+  reserved = c("na", "keep")
 ) {
+  reserved <- rlang::arg_match(reserved)
   release <- tracker_release(year)
   path <- tracker_path(release, path)
   extension <- tolower(tools::file_ext(path))
@@ -37,6 +55,7 @@ get_tracker <- function(
   }
 
   extension <- tolower(tools::file_ext(path))
+  user_na <- reserved == "keep"
   data <- switch(
     extension,
     csv = readr::read_csv(
@@ -47,8 +66,16 @@ get_tracker <- function(
     ),
     dta = haven::read_dta(path, .name_repair = "check_unique"),
     sas7bdat = haven::read_sas(path, .name_repair = "check_unique"),
-    sav = haven::read_sav(path, user_na = TRUE, .name_repair = "check_unique"),
-    zsav = haven::read_sav(path, user_na = TRUE, .name_repair = "check_unique"),
+    sav = haven::read_sav(
+      path,
+      user_na = user_na,
+      .name_repair = "check_unique"
+    ),
+    zsav = haven::read_sav(
+      path,
+      user_na = user_na,
+      .name_repair = "check_unique"
+    ),
     cli::cli_abort(c(
       "Unsupported tracker data file {.file {path}}.",
       "i" = "Use a ZIP, CSV, SAV, ZSAV, DTA, or SAS7BDAT file."
@@ -56,11 +83,34 @@ get_tracker <- function(
   )
 
   variables <- rlang::enquo(variables)
-  if (rlang::quo_is_null(variables)) {
-    return(data)
+  if (!rlang::quo_is_null(variables)) {
+    selected <- tidyselect::eval_select(variables, data, allow_rename = FALSE)
+    data <- data[unname(selected)]
   }
-  selected <- tidyselect::eval_select(variables, data, allow_rename = FALSE)
-  data[unname(selected)]
+  if (reserved == "na") {
+    data[] <- lapply(data, reserved_to_na)
+  }
+  data
+}
+
+# NORC labels nonresponse as, for example, "99 - DON'T KNOW/SKIPPED/REFUSED".
+# Matching the label text rather than the number leaves real values that
+# share a code alone, such as an age of 99 or 77 days.
+reserved_label <- "^\\s*-?\\d+\\s+-\\s+.*SKIPPED/REFUSED\\s*$"
+
+reserved_to_na <- function(x) {
+  if (is.character(x)) {
+    x[grepl(reserved_label, x, ignore.case = TRUE)] <- NA_character_
+    return(x)
+  }
+  labels <- attr(x, "labels", exact = TRUE)
+  is_reserved <- grepl(reserved_label, names(labels), ignore.case = TRUE)
+  if (!any(is_reserved)) {
+    return(x)
+  }
+  x[x %in% labels[is_reserved]] <- NA
+  attr(x, "labels") <- labels[!is_reserved]
+  x
 }
 
 tracker_path <- function(release, path) {

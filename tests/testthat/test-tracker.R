@@ -22,7 +22,7 @@ test_that("ZIP import and column selection compose with tidyverse verbs", {
   expect_identical(result$value, c(1, 0))
 })
 
-test_that("SPSS labels and user-defined missing codes remain available", {
+test_that("SPSS user-defined missing codes are kept only on request", {
   path <- withr::local_tempfile(fileext = ".sav")
   source <- tibble::tibble(
     FISH = haven::labelled_spss(
@@ -33,10 +33,97 @@ test_that("SPSS labels and user-defined missing codes remain available", {
     )
   )
   haven::write_sav(source, path)
-  expect_identical(attr(get_tracker(path = path)$FISH, "na_values"), 9)
+  kept <- get_tracker(path = path, reserved = "keep")$FISH
+  expect_identical(attr(kept, "na_values"), 9)
+  expect_identical(as.numeric(kept), c(1, 9))
+  # By default a declared missing code is NA, so it can't enter a mean.
+  expect_identical(as.numeric(get_tracker(path = path)$FISH), c(1, NA))
   expect_identical(
     load_tracker_variables(path = path),
     tibble::tibble(name = "FISH", label = "Did you fish?", type = "double")
+  )
+})
+
+# NORC's 2025 file stores nonresponse as an ordinary labelled value rather
+# than a declared missing code, so is.na() is FALSE for it and a plain
+# mean() counts it as an answer. These columns copy the file's label text.
+nonresponse_fixture <- function() {
+  nonresponse <- "99 - DON'T KNOW/SKIPPED/REFUSED"
+  tibble::tibble(
+    USFISH = haven::labelled(
+      c(1, 0, 99),
+      labels = rlang::set_names(
+        c(0, 1, 99),
+        c("0 - No", "1 - Yes", nonresponse)
+      ),
+      label = "Did you fish?"
+    ),
+    AGE = haven::labelled(
+      c(40, 90, 999),
+      labels = c(
+        "90 years old or older" = 90,
+        "999 - DON'T KNOW/SKIPPED/REFUSED" = 999
+      )
+    ),
+    F_SONAR = haven::labelled(
+      c(1, 77, 99),
+      labels = rlang::set_names(
+        c(1, 2, 77, 99),
+        c("1 - Yes", "2 - No", "77 - Unsure", "99 - SKIPPED/REFUSED")
+      )
+    ),
+    FWTRIPS = c(99, 3, 5)
+  )
+}
+
+test_that("labelled nonresponse codes become NA by default", {
+  path <- withr::local_tempfile(fileext = ".sav")
+  haven::write_sav(nonresponse_fixture(), path)
+  data <- get_tracker(path = path)
+
+  expect_identical(as.numeric(data$USFISH), c(1, 0, NA))
+  expect_identical(mean(data$USFISH, na.rm = TRUE), 0.5)
+  expect_identical(as.numeric(data$AGE), c(40, 90, NA))
+  expect_identical(as.numeric(data$F_SONAR), c(1, 77, NA))
+  # Labels other than nonresponse, and the variable label, are untouched.
+  expect_identical(
+    attr(data$USFISH, "labels"),
+    c("0 - No" = 0, "1 - Yes" = 1)
+  )
+  expect_identical(attr(data$USFISH, "label"), "Did you fish?")
+  expect_identical(attr(data$AGE, "labels"), c("90 years old or older" = 90))
+  # Unsure is an answer, and 99 trips is a count, not a code.
+  expect_identical(as.numeric(data$FWTRIPS), c(99, 3, 5))
+
+  kept <- get_tracker(path = path, reserved = "keep")
+  expect_identical(as.numeric(kept$USFISH), c(1, 0, 99))
+  expect_identical(as.numeric(kept$AGE), c(40, 90, 999))
+})
+
+test_that("nonresponse codes in variable selections and CSV text become NA", {
+  path <- withr::local_tempfile(fileext = ".sav")
+  haven::write_sav(nonresponse_fixture(), path)
+  selected <- get_tracker(path = path, variables = c(AGE, FWTRIPS))
+  expect_named(selected, c("AGE", "FWTRIPS"))
+  expect_identical(as.numeric(selected$AGE), c(40, 90, NA))
+
+  # NORC's CSV writes the label text into each cell.
+  csv <- withr::local_tempfile(fileext = ".csv")
+  writeLines(
+    c("USFISH", "1 - Yes", "99 - DON'T KNOW/SKIPPED/REFUSED"),
+    csv
+  )
+  expect_identical(get_tracker(path = csv)$USFISH, c("1 - Yes", NA))
+  expect_identical(
+    get_tracker(path = csv, reserved = "keep")$USFISH,
+    c("1 - Yes", "99 - DON'T KNOW/SKIPPED/REFUSED")
+  )
+})
+
+test_that("an unknown reserved option is rejected", {
+  expect_snapshot(
+    get_tracker(path = "unused.zip", reserved = "drop"),
+    error = TRUE
   )
 })
 
