@@ -1,3 +1,11 @@
+# an unknown reserved option is rejected
+
+    Code
+      get_tracker(path = "unused.zip", reserved = "drop")
+    Condition
+      Error in `get_tracker()`:
+      ! `reserved` must be one of "na" or "keep", not "drop".
+
 # ZIP imports allow a specific member to be selected
 
     Code

@@ -59,3 +59,52 @@ test_that("the release year sets the response variables and labels results", {
   # latest release.
   expect_snapshot(estimate_tracker(data, year = 2019), error = TRUE)
 })
+
+test_that("estimates are the same whether nonresponse is NA or kept", {
+  # get_tracker() turns nonresponse into NA by default. Estimates must still
+  # match the published totals, which count nonresponse among eligible
+  # records but not among anglers, and drop unknown ages only from 16+.
+  path <- withr::local_tempfile(fileext = ".sav")
+  nonresponse <- "99 - DON'T KNOW/SKIPPED/REFUSED"
+  haven::write_sav(
+    tibble::tibble(
+      PERSONID = letters[1:5],
+      AGE = haven::labelled(
+        c(999, 6, 16, 25, 90),
+        labels = c("999 - DON'T KNOW/SKIPPED/REFUSED" = 999)
+      ),
+      PERWGT = c(2, 3, 5, 7, 11),
+      USFISH = haven::labelled(
+        c(1, 0, 1, 99, 0),
+        labels = rlang::set_names(
+          c(0, 1, 99),
+          c("0 - No", "1 - Yes", nonresponse)
+        )
+      ),
+      FISHFIRST25 = haven::labelled(
+        c(1, NA, 0, NA, 99),
+        labels = rlang::set_names(
+          c(0, 1, 99),
+          c("0 - No", "1 - Yes", nonresponse)
+        )
+      ),
+      AFWA_REGION = c(1, 2, 2, 1, 2)
+    ),
+    path
+  )
+  numbers <- c("estimate", "sample_n", "n_eff", "affirmative_n")
+  for (min_age in c(6L, 16L)) {
+    for (measure in c("fished", "first_time")) {
+      estimates <- lapply(c("na", "keep"), \(reserved) {
+        get_tracker(path = path, reserved = reserved) |>
+          dplyr::group_by(AFWA_REGION) |>
+          estimate_tracker(measure, min_age = min_age)
+      })
+      expect_identical(
+        estimates[[1]][numbers],
+        estimates[[2]][numbers],
+        label = paste(measure, min_age)
+      )
+    }
+  }
+})
