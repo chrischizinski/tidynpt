@@ -5,7 +5,15 @@ data from NORC’s National Participation Tracker. NORC publishes the survey
 data and reports. The package reads the files into tibbles for tidyverse
 workflows.
 
-Install from a local checkout with `R CMD INSTALL .`.
+Documentation: <https://chrischizinski.github.io/tidynpt/>
+
+Install the development version from GitHub with
+[pak](https://pak.r-lib.org/):
+
+```r
+# install.packages("pak")
+pak::pak("chrischizinski/tidynpt")
+```
 
 ```r
 library(tidynpt)
