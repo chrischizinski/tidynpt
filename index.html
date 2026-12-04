@@ -49,13 +49,17 @@
 <div class="page-header"><h1 id="tidynpt">tidynpt<a class="anchor" aria-label="anchor" href="#tidynpt"></a>
 </h1></div>
 <p>tidynpt is an independently developed R package for working with public-use data from NORC’s National Participation Tracker. NORC publishes the survey data and reports. The package reads the files into tibbles for tidyverse workflows.</p>
-<p>Install from a local checkout with <code>R CMD INSTALL .</code>.</p>
+<p>Documentation: <a href="https://chrischizinski.github.io/tidynpt/" class="uri">https://chrischizinski.github.io/tidynpt/</a></p>
+<p>Install the development version from GitHub with <a href="https://pak.r-lib.org/" class="external-link">pak</a>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"chrischizinski/tidynpt"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://chrischizinski.github.io/tidynpt/">tidynpt</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/tracker_releases.html">tracker_releases</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Use a local copy of the 2025 release to browse variables and response codes.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="st">"NORC_TRACKER_PUF_2026.zip"</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/tracker_codebook.html">tracker_codebook</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">path</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -64,7 +68,7 @@
 <span><span class="fu"><a href="reference/tracker_codebook.html">tracker_codebook</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">path</span>, table <span class="op">=</span> <span class="st">"values"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">name</span> <span class="op">==</span> <span class="st">"USFISH"</span><span class="op">)</span></span></code></pre></div>
 <p>Import selected columns from the labeled SPSS file and estimate fishing participation counts nationally and by AFWA region.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">people</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_tracker.html">get_tracker</a></span><span class="op">(</span></span>
 <span>  path <span class="op">=</span> <span class="va">path</span>,</span>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">PERSONID</span>, <span class="va">AGE</span>, <span class="va">PERWGT</span>, <span class="va">AFWA_REGION</span>, <span class="va">USFISH</span>, <span class="va">FISHFIRST25</span><span class="op">)</span></span>
