@@ -57,9 +57,29 @@ people |>
 
 The archive has one row per released person. `PERSONID` identifies a
 person and `ID` identifies their household. `LINENUM` distinguishes
-adult respondents from the children they report on. The default import
-preserves NORC column names and response codes, including reserved codes
-and blanks.
+adult respondents from the children they report on. The import keeps
+NORC’s column names and numeric response codes. Values NORC labels as
+nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED`, become `NA`, so
+summaries such as [`mean()`](https://rdrr.io/r/base/mean.html) leave
+them out; set `reserved = "keep"` to keep them. Value labels drop NORC’s
+code prefix (`"1 - Yes"` becomes `"Yes"`).
+
+Choose how labelled columns are returned with `values`: `"labelled"`
+(the default) keeps codes with labels attached, `"codes"` returns plain
+numbers, and `"labels"` returns factors.
+[`tracker_as_factor()`](https://chrischizinski.com/tidynpt/reference/tracker_as_factor.md)
+converts selected columns after import, for example to group by region
+while keeping responses numeric.
+
+``` r
+
+people |>
+  tracker_as_factor(AFWA_REGION) |>
+  dplyr::count(AFWA_REGION, wt = PERWGT)
+
+get_tracker(path = path, variables = c(PERWGT, USFISH), values = "labels") |>
+  dplyr::filter(USFISH == "Yes")
+```
 
 Omit `path` to use the package cache or download from NORC. Set `member`
 to read another data file in the archive. NORC’s CSV contains text
@@ -102,6 +122,10 @@ documentation](https://www.norc.org/research/projects/national-participation-tra
   : Browse National Participation Tracker variables
 - [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
   : Read NORC's public-use codebook
+- [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
+  : Replace NORC's nonresponse codes with \`NA\`
+- [`tracker_as_factor()`](https://chrischizinski.com/tidynpt/reference/tracker_as_factor.md)
+  : Convert labelled tracker columns to factors
 - [`tracker_clear_cache()`](https://chrischizinski.com/tidynpt/reference/tracker_clear_cache.md)
   : Remove downloaded tracker archives
 - [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
