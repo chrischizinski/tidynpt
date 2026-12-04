@@ -5,7 +5,7 @@ public-use data from NORC’s National Participation Tracker. NORC
 publishes the survey data and reports. The package reads the files into
 tibbles for tidyverse workflows.
 
-Documentation: <https://chrischizinski.github.io/tidynpt/>
+Documentation: <https://chrischizinski.com/tidynpt/>
 
 Install the development version from GitHub with
 [pak](https://pak.r-lib.org/):
@@ -65,9 +65,9 @@ Omit `path` to use the package cache or download from NORC. Set `member`
 to read another data file in the archive. NORC’s CSV contains text
 response labels. Use one of the statistical file formats for estimation.
 Use
-[`load_tracker_variables()`](https://chrischizinski.github.io/tidynpt/reference/load_tracker_variables.md)
+[`load_tracker_variables()`](https://chrischizinski.com/tidynpt/reference/load_tracker_variables.md)
 for the labels embedded in a particular data file and
-[`tracker_codebook()`](https://chrischizinski.github.io/tidynpt/reference/tracker_codebook.md)
+[`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
 for the published variable and response-code tables.
 
 The 2025 archive releases AFWA regions. The estimator returns
