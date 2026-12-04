@@ -7,7 +7,7 @@ Description: Imports public-use data from NORC's National Participation
     Tracker into tibbles and exposes variable metadata available in the
     source files. Supports local files and caches downloads from NORC.
 License: GPL-3
-URL: https://chrischizinski.github.io/tidynpt/,
+URL: https://chrischizinski.com/tidynpt/,
     https://github.com/chrischizinski/tidynpt
 BugReports: https://github.com/chrischizinski/tidynpt/issues
 Encoding: UTF-8
