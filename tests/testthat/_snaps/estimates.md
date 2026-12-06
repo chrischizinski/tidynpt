@@ -16,3 +16,22 @@
       ! `year` must be a single supported participation year.
       i Available years: 2025.
 
+# lower-case names from get_tracker() give the same estimates
+
+    Code
+      estimate_tracker(dplyr::mutate(data, perwgt = 1))
+    Condition
+      Error in `estimate_tracker()`:
+      ! The data has both PERWGT and perwgt.
+      i Keep one of them so the estimate uses a known column.
+
+---
+
+    Code
+      estimate_tracker(dplyr::select(lower, -perwgt))
+    Condition
+      Error in `estimate_tracker()`:
+      ! The data is missing columns required for "fished".
+      x Missing columns: PERWGT.
+      i Include these columns when importing with `get_tracker()`.
+

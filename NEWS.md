@@ -1,5 +1,10 @@
 # tidynpt 0.0.0.9000
 
+* `get_tracker()` gains `names = "lower"` to return lower-case column names,
+  such as `usfish`. `variables` is written in the same case.
+  `estimate_tracker()` accepts either case. The default, `"source"`, keeps
+  NORC's names.
+
 * `estimate_tracker()` gains `deff`, the design effect from weighting
   (`sample_n / n_eff`).
 * New article on weighted analysis with srvyr: how to reproduce

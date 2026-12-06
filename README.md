@@ -61,7 +61,8 @@ Choose how labelled columns are returned with `values`: `"labelled"` (the
 default) keeps codes with labels attached, `"codes"` returns plain numbers,
 and `"labels"` returns factors. `tracker_as_factor()` converts selected
 columns after import, for example to group by region while keeping
-responses numeric.
+responses numeric. Set `names = "lower"` for lower-case column names, such
+as `usfish`; `estimate_tracker()` accepts either case.
 
 ```r
 people |>
