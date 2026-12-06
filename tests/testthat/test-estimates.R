@@ -118,3 +118,40 @@ test_that("estimates are the same whether nonresponse is NA or kept", {
     }
   }
 })
+
+test_that("lower-case names from get_tracker() give the same estimates", {
+  data <- tibble::tibble(
+    PERSONID = letters[1:5],
+    AGE = c(999, 6, 16, 25, 90),
+    PERWGT = c(2, 3, 5, 7, 11),
+    USFISH = c(1, 0, 1, 99, 0),
+    FISHFIRST25 = c(1, NA, 0, NA, NA),
+    AFWA_REGION = c(1, 2, 2, 1, 2)
+  )
+  lower <- dplyr::rename_with(data, tolower)
+
+  for (min_age in c(6L, 16L)) {
+    expect_identical(
+      estimate_tracker(lower, min_age = min_age),
+      estimate_tracker(data, min_age = min_age)
+    )
+  }
+  expect_identical(
+    estimate_tracker(lower, "first_time"),
+    estimate_tracker(data, "first_time")
+  )
+  # The grouping column keeps the name the user gave it.
+  regional <- estimate_tracker(dplyr::group_by(lower, afwa_region))
+  expect_identical(regional$afwa_region, c(1, 2))
+  expect_identical(regional$estimate, c(2, 5))
+
+  # With both spellings present the weight column is ambiguous.
+  expect_snapshot(
+    estimate_tracker(dplyr::mutate(data, perwgt = 1)),
+    error = TRUE
+  )
+  expect_snapshot(
+    estimate_tracker(dplyr::select(lower, -perwgt)),
+    error = TRUE
+  )
+})

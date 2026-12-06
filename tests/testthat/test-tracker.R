@@ -118,6 +118,26 @@ test_that("nonresponse codes in variable selections and CSV text become NA", {
   )
 })
 
+test_that("lower-case names change only the names, and selection uses them", {
+  path <- withr::local_tempfile(fileext = ".sav")
+  haven::write_sav(nonresponse_fixture(), path)
+  source <- get_tracker(path = path, variables = c(USFISH, AGE))
+  lower <- get_tracker(path = path, variables = c(usfish, age), names = "lower")
+
+  # Same values, labels, and nonresponse handling under the new names.
+  expect_identical(names(lower), c("usfish", "age"))
+  expect_identical(unname(as.list(lower)), unname(as.list(source)))
+  # Source names stay the default, so existing code keeps working.
+  expect_named(get_tracker(path = path), names(nonresponse_fixture()))
+})
+
+test_that("lower-case names refuse to merge columns that differ by case", {
+  path <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(tibble::tibble(Age = 1, AGE = 2), path)
+  expect_snapshot(get_tracker(path = path, names = "lower"), error = TRUE)
+  expect_named(get_tracker(path = path), c("Age", "AGE"))
+})
+
 test_that("an unknown reserved option is rejected", {
   expect_snapshot(
     get_tracker(path = "unused.zip", reserved = "drop"),

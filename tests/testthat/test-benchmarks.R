@@ -28,6 +28,18 @@ test_that("estimates reproduce NORC's published 2025 fishing totals", {
   expect_identical(published(), 50392000)
   expect_identical(published(min_age = 16), 41175000)
   expect_identical(published(measure = "first_time"), 8359000)
+
+  lower <- get_tracker(
+    path = local_archive(),
+    variables = c(personid, age, perwgt, usfish, fishfirst25, school),
+    names = "lower"
+  )
+  expect_identical(round(estimate_tracker(lower)$estimate, -3), 50392000)
+  # Workbook label completion must still find the lower-case columns.
+  expect_identical(
+    names(attr(lower$school, "labels"))[[4]],
+    "Vocational or technical school or some college credit, but no degree"
+  )
 })
 
 test_that("each statistical file format gives the same estimate", {

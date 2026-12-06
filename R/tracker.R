@@ -18,7 +18,13 @@
 #'   `"codes"` returns plain numbers, with labels available from
 #'   [tracker_codebook()]. `"labels"` returns factors, as
 #'   [tracker_as_factor()] describes.
-#' @return A tibble with the source file's rows and column names. Variable
+#' @param names How to return column names. `"source"`, the default, keeps
+#'   NORC's names, such as `PERSONID` and `USFISH`. `"lower"` returns them in
+#'   lower case, such as `personid` and `usfish`. Write `variables` in the
+#'   case you request. [tracker_codebook()] and [tracker_lookup()] report
+#'   NORC's names, and [estimate_tracker()] accepts either case.
+#' @return A tibble with the source file's rows and column names, in the case
+#'   set by `names`. Variable
 #'   labels are retained when present. CSV column types are inferred across
 #'   all rows, and CSV columns hold NORC's label text as stored.
 #'
@@ -46,10 +52,12 @@ get_tracker <- function(
   variables = NULL,
   member = NULL,
   reserved = c("na", "keep"),
-  values = c("labelled", "codes", "labels")
+  values = c("labelled", "codes", "labels"),
+  names = c("source", "lower")
 ) {
   reserved <- rlang::arg_match(reserved)
   values <- rlang::arg_match(values)
+  names <- rlang::arg_match(names)
   release <- tracker_release(year)
   path <- tracker_path(release, path)
   extension <- tolower(tools::file_ext(path))
@@ -98,6 +106,13 @@ get_tracker <- function(
     ))
   )
 
+  if (names == "lower") {
+    data <- lower_names(data)
+    if (!is.null(codebook)) {
+      codebook$name <- tolower(codebook$name)
+    }
+  }
+
   variables <- rlang::enquo(variables)
   if (!rlang::quo_is_null(variables)) {
     selected <- tidyselect::eval_select(variables, data, allow_rename = FALSE)
@@ -115,6 +130,23 @@ get_tracker <- function(
     codes = lapply(data, haven::zap_labels, user_na = TRUE),
     labels = lapply(data, label_to_factor)
   )
+  data
+}
+
+lower_names <- function(data, call = rlang::caller_env()) {
+  lowered <- tolower(names(data))
+  clashes <- unique(lowered[duplicated(lowered)])
+  if (length(clashes) > 0L) {
+    cli::cli_abort(
+      c(
+        "Lower-case column names would not be unique.",
+        "x" = "Clashing names: {.field {clashes}}.",
+        "i" = "Use {.code names = \"source\"} for this file."
+      ),
+      call = call
+    )
+  }
+  names(data) <- lowered
   data
 }
 

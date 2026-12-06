@@ -1,3 +1,13 @@
+# lower-case names refuse to merge columns that differ by case
+
+    Code
+      get_tracker(path = path, names = "lower")
+    Condition
+      Error in `get_tracker()`:
+      ! Lower-case column names would not be unique.
+      x Clashing names: age.
+      i Use `names = "source"` for this file.
+
 # an unknown reserved option is rejected
 
     Code
