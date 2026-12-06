@@ -54,3 +54,11 @@ a standard error: it reflects weighting alone and ignores NORC's
 TrueNorth calibration and the clustering of children within households.
 The release supplies no replicate weights or design variables, so
 design-based uncertainty cannot be calculated.
+
+\`deff\` is the design effect from weighting, \`sample_n / n_eff\`,
+which equals \`1 + CV^2\` of the weights. A value of 2 means the weights
+cost half the sample. It shares the limits of \`n_eff\`. The \[weighted
+analysis
+article\](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
+shows how to compute standard errors with srvyr and why to read them
+with care.

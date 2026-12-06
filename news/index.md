@@ -2,6 +2,15 @@
 
 ## tidynpt 0.0.0.9000
 
+- [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
+  gains `deff`, the design effect from weighting (`sample_n / n_eff`).
+
+- New article on weighted analysis with srvyr: how to reproduce
+  [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md),
+  filter the survey design rather than the data, keep nonresponse in
+  denominators, and read standard errors from the case weight alone with
+  care.
+
 - New
   [`tracker_lookup()`](https://chrischizinski.com/tidynpt/reference/tracker_lookup.md)
   searches variable names and question text, and optionally response

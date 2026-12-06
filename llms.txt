@@ -99,8 +99,11 @@ The public file has no replicate weights or design variables, so the
 package does not report standard errors. Each estimate instead carries
 `n_eff`, Kish’s effective sample size from the case weights. Treat a
 small `n_eff` as a sign that a group is too thin to estimate reliably.
-NORC’s report publishes margins of sampling error for the national
-totals.
+`deff`, which is `sample_n / n_eff`, gives the same information as a
+design effect. NORC’s report publishes margins of sampling error for the
+national totals. The [weighted analysis
+article](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
+shows how to get standard errors with srvyr and what they leave out.
 
 To check those benchmarks against your own copy of the archive, set
 `TIDYNPT_ARCHIVE` to the ZIP’s path before running the tests. Without
@@ -132,3 +135,9 @@ documentation](https://www.norc.org/research/projects/national-participation-tra
 - [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
   : Estimate fishing participation counts
 
+# Articles
+
+### All vignettes
+
+- [Weighted analysis with
+  srvyr](https://chrischizinski.com/tidynpt/articles/weighted-analysis.md):

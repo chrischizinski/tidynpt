@@ -31,6 +31,12 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/weighted-analysis.html">Weighted analysis with srvyr</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -90,7 +96,7 @@
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">USFISH</span> <span class="op">==</span> <span class="st">"Yes"</span><span class="op">)</span></span></code></pre></div>
 <p>Omit <code>path</code> to use the package cache or download from NORC. Set <code>member</code> to read another data file in the archive. NORC’s CSV contains text response labels. Use one of the statistical file formats for estimation. Use <code><a href="reference/tracker_lookup.html">tracker_lookup()</a></code> to search variable names and question text, and <code><a href="reference/tracker_codebook.html">tracker_codebook()</a></code> for the published variable and response-code tables.</p>
 <p>The 2025 archive releases AFWA regions. The estimator returns case-weighted fishing counts. Its national estimates reproduce NORC’s published totals for participants ages 6 and older, participants ages 16 and older, and first-time participants ages 6 and older after rounding to the nearest thousand.</p>
-<p>The public file has no replicate weights or design variables, so the package does not report standard errors. Each estimate instead carries <code>n_eff</code>, Kish’s effective sample size from the case weights. Treat a small <code>n_eff</code> as a sign that a group is too thin to estimate reliably. NORC’s report publishes margins of sampling error for the national totals.</p>
+<p>The public file has no replicate weights or design variables, so the package does not report standard errors. Each estimate instead carries <code>n_eff</code>, Kish’s effective sample size from the case weights. Treat a small <code>n_eff</code> as a sign that a group is too thin to estimate reliably. <code>deff</code>, which is <code>sample_n / n_eff</code>, gives the same information as a design effect. NORC’s report publishes margins of sampling error for the national totals. The <a href="https://chrischizinski.com/tidynpt/articles/weighted-analysis.html">weighted analysis article</a> shows how to get standard errors with srvyr and what they leave out.</p>
 <p>To check those benchmarks against your own copy of the archive, set <code>TIDYNPT_ARCHIVE</code> to the ZIP’s path before running the tests. Without it, the benchmark tests are skipped.</p>
 <p><a href="https://www.norc.org/research/projects/national-participation-tracker-fishing-hunting-wildlife-watching.html" class="external-link">Source data and documentation</a></p>
 </div>
