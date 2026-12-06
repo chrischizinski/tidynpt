@@ -30,8 +30,7 @@ codes.
 
 path <- "NORC_TRACKER_PUF_2026.zip"
 
-tracker_codebook(path = path) |>
-  dplyr::filter(grepl("fish", label, ignore.case = TRUE))
+tracker_lookup("fish", path = path)
 
 tracker_codebook(path = path, table = "values") |>
   dplyr::filter(name == "USFISH")
@@ -85,8 +84,8 @@ Omit `path` to use the package cache or download from NORC. Set `member`
 to read another data file in the archive. NORC’s CSV contains text
 response labels. Use one of the statistical file formats for estimation.
 Use
-[`load_tracker_variables()`](https://chrischizinski.com/tidynpt/reference/load_tracker_variables.md)
-for the labels embedded in a particular data file and
+[`tracker_lookup()`](https://chrischizinski.com/tidynpt/reference/tracker_lookup.md)
+to search variable names and question text, and
 [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
 for the published variable and response-code tables.
 

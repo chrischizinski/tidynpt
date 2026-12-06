@@ -10,6 +10,8 @@
   : Browse National Participation Tracker variables
 - [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
   : Read NORC's public-use codebook
+- [`tracker_lookup()`](https://chrischizinski.com/tidynpt/reference/tracker_lookup.md)
+  : Search tracker variables
 - [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
   : Replace NORC's nonresponse codes with \`NA\`
 - [`tracker_as_factor()`](https://chrischizinski.com/tidynpt/reference/tracker_as_factor.md)

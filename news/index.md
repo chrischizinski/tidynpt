@@ -2,6 +2,25 @@
 
 ## tidynpt 0.0.0.9000
 
+- New
+  [`tracker_lookup()`](https://chrischizinski.com/tidynpt/reference/tracker_lookup.md)
+  searches variable names and question text, and optionally response
+  labels, from the codebook without reading the data.
+
+- `tracker_codebook(table = "values")` gains `value_num`, `value_type`
+  (`"nonresponse"` for codes
+  [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
+  turns into `NA`), and `label_clean` (the label as
+  [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
+  returns it). Existing columns are unchanged.
+
+- [`load_tracker_variables()`](https://chrischizinski.com/tidynpt/reference/load_tracker_variables.md)
+  is deprecated. It read the whole data file to list names and labels;
+  use
+  [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
+  or
+  [`tracker_lookup()`](https://chrischizinski.com/tidynpt/reference/tracker_lookup.md).
+
 - [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
   gains `values` to return labelled columns as labelled codes
   (`"labelled"`, the default), plain numbers (`"codes"`), or factors

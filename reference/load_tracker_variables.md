@@ -1,6 +1,8 @@
 # Browse National Participation Tracker variables
 
-Browse National Participation Tracker variables
+This function is deprecated. Use \[tracker_codebook()\] for variable
+names and question text, or \[tracker_lookup()\] to search them. Both
+read NORC's codebook instead of the whole data file.
 
 ## Usage
 

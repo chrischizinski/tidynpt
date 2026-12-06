@@ -28,4 +28,18 @@ tracker_codebook(year = NULL, path = NULL, table = c("variables", "values"))
 
 ## Value
 
-A tibble. Response codes are returned as character strings.
+A tibble.
+
+The variables table has one row per data column, with its name, NORC's
+full question text as \`label\`, and its position in the data file.
+
+The values table has one row per response code. \`value\` and
+\`value_label\` are NORC's code and label as published, with the code as
+text. The package adds three columns: \`value_num\`, the code as a
+number (\`NA\` if the code is not numeric); \`value_type\`,
+\`"nonresponse"\` for codes \[get_tracker()\] turns into \`NA\` by
+default and \`"response"\` otherwise; and \`label_clean\`, the label
+without NORC's code prefix, as \[get_tracker()\] returns it. Columns
+without value labels, such as day and trip counts, have no rows. In 2025
+the workbook omits the nonresponse code of six columns that the SPSS
+file labels.
