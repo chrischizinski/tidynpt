@@ -2,6 +2,12 @@
 
 ## tidynpt 0.0.0.9000
 
+- [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
+  gains `names = "lower"` to return lower-case column names, such as
+  `usfish`. `variables` is written in the same case.
+  [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
+  accepts either case. The default, `"source"`, keeps NORC’s names.
+
 - [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
   gains `deff`, the design effect from weighting (`sample_n / n_eff`).
 

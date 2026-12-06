@@ -11,7 +11,8 @@ get_tracker(
   variables = NULL,
   member = NULL,
   reserved = c("na", "keep"),
-  values = c("labelled", "codes", "labels")
+  values = c("labelled", "codes", "labels"),
+  names = c("source", "lower")
 )
 ```
 
@@ -54,11 +55,21 @@ get_tracker(
   \[tracker_codebook()\]. \`"labels"\` returns factors, as
   \[tracker_as_factor()\] describes.
 
+- names:
+
+  How to return column names. \`"source"\`, the default, keeps NORC's
+  names, such as \`PERSONID\` and \`USFISH\`. \`"lower"\` returns them
+  in lower case, such as \`personid\` and \`usfish\`. Write
+  \`variables\` in the case you request. \[tracker_codebook()\] and
+  \[tracker_lookup()\] report NORC's names, and \[estimate_tracker()\]
+  accepts either case.
+
 ## Value
 
-A tibble with the source file's rows and column names. Variable labels
-are retained when present. CSV column types are inferred across all
-rows, and CSV columns hold NORC's label text as stored.
+A tibble with the source file's rows and column names, in the case set
+by \`names\`. Variable labels are retained when present. CSV column
+types are inferred across all rows, and CSV columns hold NORC's label
+text as stored.
 
 Value labels drop the code prefix NORC writes into them, so \`"1 -
 Yes"\` becomes \`"Yes"\`. NORC's SPSS file cuts value labels at 60

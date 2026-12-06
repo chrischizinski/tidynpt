@@ -68,7 +68,10 @@ Choose how labelled columns are returned with `values`: `"labelled"`
 numbers, and `"labels"` returns factors.
 [`tracker_as_factor()`](https://chrischizinski.com/tidynpt/reference/tracker_as_factor.md)
 converts selected columns after import, for example to group by region
-while keeping responses numeric.
+while keeping responses numeric. Set `names = "lower"` for lower-case
+column names, such as `usfish`;
+[`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
+accepts either case.
 
 ``` r
 
