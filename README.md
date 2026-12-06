@@ -26,8 +26,7 @@ Use a local copy of the 2025 release to browse variables and response codes.
 ```r
 path <- "NORC_TRACKER_PUF_2026.zip"
 
-tracker_codebook(path = path) |>
-  dplyr::filter(grepl("fish", label, ignore.case = TRUE))
+tracker_lookup("fish", path = path)
 
 tracker_codebook(path = path, table = "values") |>
   dplyr::filter(name == "USFISH")
@@ -75,9 +74,9 @@ get_tracker(path = path, variables = c(PERWGT, USFISH), values = "labels") |>
 
 Omit `path` to use the package cache or download from NORC. Set `member`
 to read another data file in the archive. NORC's CSV contains text response
-labels. Use one of the statistical file formats for estimation. Use `load_tracker_variables()`
-for the labels embedded in a particular data file and `tracker_codebook()`
-for the published variable and response-code tables.
+labels. Use one of the statistical file formats for estimation. Use `tracker_lookup()` to
+search variable names and question text, and `tracker_codebook()` for the
+published variable and response-code tables.
 
 The 2025 archive releases AFWA regions. The estimator returns case-weighted
 fishing counts. Its national estimates reproduce NORC's published totals for

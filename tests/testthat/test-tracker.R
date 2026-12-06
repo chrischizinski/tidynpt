@@ -38,8 +38,9 @@ test_that("SPSS user-defined missing codes are kept only on request", {
   expect_identical(as.numeric(kept), c(1, 9))
   # By default a declared missing code is NA, so it can't enter a mean.
   expect_identical(as.numeric(get_tracker(path = path)$FISH), c(1, NA))
+  lifecycle::expect_deprecated(variables <- load_tracker_variables(path = path))
   expect_identical(
-    load_tracker_variables(path = path),
+    variables,
     tibble::tibble(name = "FISH", label = "Did you fish?", type = "double")
   )
 })
