@@ -64,7 +64,7 @@ test_that("NORC's nonresponse codes become NA without changing estimates", {
   expect_gt(mean(kept$USFISH, na.rm = TRUE), 0.47)
   expect_identical(sum(is.na(people$AGE)), 129L)
 
-  numbers <- c("estimate", "sample_n", "n_eff", "affirmative_n")
+  numbers <- c("estimate", "sample_n", "n_eff", "deff", "affirmative_n")
   for (min_age in c(6L, 16L)) {
     expect_identical(
       estimate_tracker(people, min_age = min_age)[numbers],
