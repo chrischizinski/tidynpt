@@ -6,6 +6,14 @@
   weighted mean number of trips (30.2 instead of 12.8 in 2025). Use
   `reserved = "keep"` to keep it. `tracker_reserved_to_na()` gains `year`.
 
+* New `tracker_recode_check_all()` sets the options of check-all questions
+  to `NA` for respondents who refused the question or, by default, answered
+  "Unsure". NORC codes those options `0`, so such respondents otherwise
+  count as choosing none of them. Rows that also choose an option are kept
+  and reported. New `tracker_check_all()` lists the 36 check-all
+  families in 2025, which the package infers from the file layout because
+  NORC publishes no list.
+
 * `get_tracker()` gains `names = "lower"` to return lower-case column names,
   such as `usfish`. `variables` is written in the same case.
   `estimate_tracker()` accepts either case. The default, `"source"`, keeps
