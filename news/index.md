@@ -2,6 +2,16 @@
 
 ## tidynpt 0.0.0.9000
 
+- [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
+  variables gain `value_scheme` (whether yes/no is coded 0/1 or 1/2,
+  other categories, or plain values), `has_nonresponse` (whether
+  [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
+  turns some code in the column into `NA` by default), and
+  `label_source`. The values table now includes the nonresponse code
+  `99` of six 2025 columns, such as `BGHUNT`, which NORC’s SPSS file
+  labels but its codebook workbook leaves out, so it has 1,477 rows
+  instead of 1,471.
+
 - `get_tracker(names = "readable")` returns names written by hand from
   NORC’s question text, such as `person_id`, `weight`, `fish_2025`, and
   `hunt_barrier_low_game`, for all 497 columns of the 2025 file.
