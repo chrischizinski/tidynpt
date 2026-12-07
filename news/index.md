@@ -2,6 +2,18 @@
 
 ## tidynpt 0.0.0.9000
 
+- `get_tracker(names = "readable")` returns names written by hand from
+  NORC’s question text, such as `person_id`, `weight`, `fish_2025`, and
+  `hunt_barrier_low_game`, for all 497 columns of the 2025 file.
+  [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
+  lists them in `name_readable`.
+  [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md),
+  [`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md),
+  and
+  [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
+  accept NORC’s, lower-case, or readable names. Columns without a
+  readable name keep NORC’s name, with a warning.
+
 - [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
   variables gain `label_short` (the bracketed tag that starts some
   labels), `section` (the questionnaire section, from the file’s order),

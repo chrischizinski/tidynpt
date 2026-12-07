@@ -15,8 +15,9 @@ that need them run only when `TIDYNPT_ARCHIVE` points to a local copy.
 What the repository holds:
 
 - Synthetic fixtures built inside tests.
-- `inst/extdata/check_all_*.csv`: lists of column names built by
-  `data-raw/check_all.R`. No records.
+- `inst/extdata/check_all_*.csv` and
+  `inst/extdata/readable_names_*.csv`: lists of column names, built by
+  `data-raw/check_all.R` or written by hand. No records.
 - Published aggregates quoted in tests and docs, such as NORC’s 2025
   fishing totals.
 
