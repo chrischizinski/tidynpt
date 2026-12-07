@@ -111,5 +111,5 @@ readable_names <- function(year) {
     return(character())
   }
   map <- readr::read_csv(path, col_types = "cc")
-  rlang::set_names(map$readable, map$name)
+  rlang::set_names(map$readable, map$variable)
 }

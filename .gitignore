@@ -60,5 +60,6 @@ db_connection.R
 *.7z
 *.tar.gz
 
-# Package metadata built by data-raw/check_all.R: column names only, no records
+# Package metadata: column names only, no records
 !inst/extdata/check_all_*.csv
+!inst/extdata/readable_names_*.csv
