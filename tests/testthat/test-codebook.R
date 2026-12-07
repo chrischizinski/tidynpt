@@ -27,15 +27,79 @@ local_codebook <- function(
   path
 }
 
-test_that("the variable table keeps names, labels, and positions only", {
+test_that("the variable table keeps NORC's names, labels, and positions", {
   variables <- tracker_codebook(path = local_codebook())
-  expect_identical(
+  expect_identical(variables$name, c("USFISH", "AGE"))
+  expect_identical(variables$label, c("Fished in 2025", "Age in years"))
+  expect_identical(variables$position, 1:2)
+  # Package-derived columns follow NORC's, so existing code keeps working.
+  expect_named(
     variables,
-    tibble::tibble(
-      name = c("USFISH", "AGE"),
-      label = c("Fished in 2025", "Age in years"),
-      position = 1:2
+    c("name", "label", "position", "label_short", "section", "family")
+  )
+})
+
+test_that("derived columns place each variable in its question and section", {
+  directory <- withr::local_tempdir()
+  path <- file.path(directory, "NORC_TRACKER_PUF_2026_CODEBOOK.xlsx")
+  stem <- "In which of the previous years did [you/your child] watch wildlife?"
+  writexl::write_xlsx(
+    list(
+      "Variable List" = data.frame(
+        Position = c(35, 39, 42, 122, 123, 164),
+        Variable = c(
+          "AFHYEAR22",
+          "AFHYEAR_REF",
+          "FISHFIRST25",
+          "W_BARRIER1",
+          "W_BARRIER2",
+          "FWTRIPS"
+        ),
+        Label = c(
+          paste(" [2022]", stem),
+          paste("[REFUSED]", stem),
+          "Was 2025 the first year you fished?",
+          "[Distance to preferred places] How much does this prevent you?",
+          "[Not knowing where to go] How much does this prevent you?",
+          "Number of freshwater fishing trips"
+        )
+      ),
+      Codebook = data.frame(Variable = "AFHYEAR22", Value = "0")
+    ),
+    path
+  )
+  variables <- tracker_codebook(path = path)
+
+  # The bracket tag is the short label. readxl trims the leading space
+  # NORC writes before some tags, such as AFHYEAR22's.
+  expect_identical(
+    variables$label_short,
+    c(
+      "2022",
+      "REFUSED",
+      NA,
+      "Distance to preferred places",
+      "Not knowing where to go",
+      NA
     )
+  )
+  # Sections follow file position, so FWTRIPS needs no prefix to be fishing.
+  expect_identical(
+    variables$section,
+    c(
+      "participation",
+      "participation",
+      "participation",
+      "wildlife_watching",
+      "wildlife_watching",
+      "fishing"
+    )
+  )
+  # A check-all refusal column joins its family; a lone numbered name, such
+  # as FISHFIRST25, is not a battery.
+  expect_identical(
+    variables$family,
+    c("AFHYEAR", "AFHYEAR", NA, "W_BARRIER", "W_BARRIER", NA)
   )
 })
 
@@ -152,7 +216,7 @@ test_that("lookup searches names and question text without reading the data", {
   expect_identical(tracker_lookup("^afwa", path = path)$name, "AFWA_REGION")
   expect_named(
     tracker_lookup("fish", path = path),
-    c("name", "label", "position")
+    c("name", "label", "position", "label_short", "section", "family")
   )
 
   # Response labels are searched only on request.
@@ -167,4 +231,29 @@ test_that("lookup searches names and question text without reading the data", {
     0L
   )
   expect_snapshot(tracker_lookup(c("a", "b"), path = path), error = TRUE)
+})
+
+test_that("sections and families fit the 2025 file", {
+  skip_on_cran()
+  path <- Sys.getenv("TIDYNPT_ARCHIVE")
+  skip_if(!nzchar(path) || !file.exists(path), "TIDYNPT_ARCHIVE is not set.")
+  variables <- tracker_codebook(path = path)
+
+  expect_false(anyNA(variables$section))
+  # Each section is one unbroken run of the file, in questionnaire order.
+  runs <- rle(variables$section[order(variables$position)])
+  expect_identical(runs$values, tracker_sections(2025)$section)
+  expect_identical(
+    runs$lengths,
+    c(9L, 14L, 60L, 79L, 122L, 118L, 78L, 8L, 9L)
+  )
+  # A question never spans two sections.
+  families <- dplyr::summarise(
+    dplyr::filter(variables, !is.na(family)),
+    sections = dplyr::n_distinct(section),
+    .by = family
+  )
+  expect_identical(nrow(families), 45L)
+  expect_true(all(families$sections == 1L))
+  expect_identical(sum(!is.na(variables$label_short)), 176L)
 })

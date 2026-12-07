@@ -21,7 +21,24 @@ response code within a source variable (`"values"`).}
 A tibble.
 
   The variables table has one row per data column, with its name, NORC's
-  full question text as `label`, and its position in the data file.
+  full question text as `label`, and its position in the data file. The
+  package adds three columns, inferred from the 2025 file rather than
+  published by NORC:
+
+  * `label_short`, the bracketed tag that starts some labels, such as
+    `"2024"`, `"REFUSED"`, or a barrier item's text. `NA` for labels
+    without one.
+  * `section`, the questionnaire section: `"sample"` (identifiers, mode,
+    weight, and geography), `"demographics"`, `"participation"` (whether
+    and when the person did each activity), `"wildlife_watching"`,
+    `"fishing"`, `"hunting"`, `"archery_shooting"`, `"identity"`, or
+    `"interest"`. Sections are runs of the data file, which follows the
+    questionnaire, so columns without a prefix, such as `FWTRIPS`, are
+    placed too.
+  * `family`, the question a column belongs to when one question spans
+    several columns: a check-all family from [tracker_check_all()],
+    including its refusal column, or a numbered battery such as
+    `RACE1`-`RACE6` or `W_BARRIER1`-`W_BARRIER11`. `NA` otherwise.
 
   The values table has one row per response code. `value` and
   `value_label` are NORC's code and label as published, with the code as

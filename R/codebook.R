@@ -6,7 +6,24 @@
 #' @return A tibble.
 #'
 #'   The variables table has one row per data column, with its name, NORC's
-#'   full question text as `label`, and its position in the data file.
+#'   full question text as `label`, and its position in the data file. The
+#'   package adds three columns, inferred from the 2025 file rather than
+#'   published by NORC:
+#'
+#'   * `label_short`, the bracketed tag that starts some labels, such as
+#'     `"2024"`, `"REFUSED"`, or a barrier item's text. `NA` for labels
+#'     without one.
+#'   * `section`, the questionnaire section: `"sample"` (identifiers, mode,
+#'     weight, and geography), `"demographics"`, `"participation"` (whether
+#'     and when the person did each activity), `"wildlife_watching"`,
+#'     `"fishing"`, `"hunting"`, `"archery_shooting"`, `"identity"`, or
+#'     `"interest"`. Sections are runs of the data file, which follows the
+#'     questionnaire, so columns without a prefix, such as `FWTRIPS`, are
+#'     placed too.
+#'   * `family`, the question a column belongs to when one question spans
+#'     several columns: a check-all family from [tracker_check_all()],
+#'     including its refusal column, or a numbered battery such as
+#'     `RACE1`-`RACE6` or `W_BARRIER1`-`W_BARRIER11`. `NA` otherwise.
 #'
 #'   The values table has one row per response code. `value` and
 #'   `value_label` are NORC's code and label as published, with the code as
@@ -43,11 +60,12 @@ tracker_codebook <- function(
 
   if (table == "variables") {
     data <- readxl::read_excel(path, sheet = "Variable List")
-    return(tibble::tibble(
+    variables <- tibble::tibble(
       name = data[["Variable"]],
       label = data[["Label"]],
       position = as.integer(data[["Position"]])
-    ))
+    )
+    return(describe_variables(variables, release$year))
   }
 
   readxl::read_excel(path, sheet = "Codebook", col_types = "text") |>
@@ -67,6 +85,38 @@ tracker_codebook <- function(
       ),
       label_clean = strip_prefix_text(.data$value_label, .data$value_num)
     )
+}
+
+label_tag <- "^\\[([^]]*)\\]"
+
+describe_variables <- function(variables, year) {
+  tagged <- grepl(label_tag, variables$label)
+  variables$label_short <- NA_character_
+  variables$label_short[tagged] <- sub(
+    paste0(label_tag, ".*$"),
+    "\\1",
+    variables$label[tagged]
+  )
+
+  sections <- tracker_sections(year)
+  variables$section <- sections$section[
+    findInterval(variables$position, sections$first)
+  ]
+
+  families <- tracker_check_all(year)
+  members <- rbind(
+    data.frame(name = families$item, family = families$family),
+    unique(data.frame(name = families$refused, family = families$family))
+  )
+  # Numbered batteries, such as RACE1-RACE6, share a stem ending in a
+  # non-digit. A stem needs two members, so FISHFIRST25 is not a family.
+  stem <- sub("^(.*[^0-9])[0-9]+$", "\\1", variables$name)
+  numbered <- stem != variables$name &
+    stem %in% stem[duplicated(stem)] &
+    !variables$name %in% members$name
+  variables$family <- members$family[match(variables$name, members$name)]
+  variables$family[numbered] <- stem[numbered]
+  variables
 }
 
 #' @importFrom rlang .data .env

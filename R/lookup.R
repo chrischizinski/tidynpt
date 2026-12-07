@@ -7,7 +7,8 @@
 #' @param pattern A regular expression, matched without regard to case.
 #' @param include_values Also match response labels, such as `"Southeast"`.
 #' @return A tibble of matching rows from the variables table of
-#'   [tracker_codebook()]: `name`, `label`, and `position`.
+#'   [tracker_codebook()]: `name`, `label`, `position`, `label_short`,
+#'   `section`, and `family`.
 #' @export
 #' @examples
 #' \dontrun{

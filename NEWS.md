@@ -1,5 +1,11 @@
 # tidynpt 0.0.0.9000
 
+* `tracker_codebook()` variables gain `label_short` (the bracketed tag that
+  starts some labels), `section` (the questionnaire section, from the file's
+  order), and `family` (the check-all question or numbered battery a column
+  belongs to). These are inferred by the package, not published by NORC.
+  `tracker_lookup()` returns them too.
+
 * `get_tracker()` and `tracker_reserved_to_na()` now turn `999` in
   `OBSERVE_TRIPS` into `NA` by default. NORC stores it without a label, but
   every other value is at most 365, and keeping it more than doubles the
