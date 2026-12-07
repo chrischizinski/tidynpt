@@ -3,17 +3,25 @@
 #' Applies the `reserved = "na"` rule of [get_tracker()] to data that was
 #' read with `reserved = "keep"`. A value becomes `NA` when its value label
 #' marks it as nonresponse, such as `DON'T KNOW/SKIPPED/REFUSED`, and that
-#' value label is removed. Other codes, and columns without value labels,
-#' are unchanged.
+#' value label is removed. `999` in `OBSERVE_TRIPS`, which NORC leaves
+#' unlabeled, also becomes `NA`. Other codes, and other columns without value
+#' labels, are unchanged.
 #'
 #' @param data A tibble from [get_tracker()].
 #' @param cols <[`tidy-select`][dplyr::dplyr_tidy_select]> Columns to
 #'   convert. Defaults to every column.
+#' @inheritParams get_tracker
 #' @return `data` with the selected columns converted.
 #' @export
-tracker_reserved_to_na <- function(data, cols = tidyselect::everything()) {
+tracker_reserved_to_na <- function(
+  data,
+  cols = tidyselect::everything(),
+  year = NULL
+) {
+  release <- tracker_release(year)
   selected <- tidyselect::eval_select(rlang::enquo(cols), data)
   data[selected] <- lapply(data[selected], reserved_to_na)
+  data[selected] <- unlabelled_to_na(data[selected], release$year)
   data
 }
 

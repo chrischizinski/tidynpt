@@ -53,6 +53,27 @@ tracker_release <- function(year = NULL) {
   releases[index, ]
 }
 
+# Codes NORC stores without a value label that can't be real values, so
+# reserved = "na" treats them as nonresponse. In 2025, OBSERVE_TRIPS holds
+# 999 on 188 rows; every other value is at most 365, and keeping 999 more
+# than doubles the weighted mean number of trips.
+unlabelled_reserved <- function(year) {
+  switch(as.character(year), "2025" = list(OBSERVE_TRIPS = 999), list())
+}
+
+unlabelled_to_na <- function(data, year, call = rlang::caller_env()) {
+  codes <- unlabelled_reserved(year)
+  for (name in names(codes)) {
+    column <- tracker_columns(data, name, call = call)
+    if (!is.na(column)) {
+      x <- data[[column]]
+      x[unclass(x) %in% codes[[name]]] <- NA
+      data[[column]] <- x
+    }
+  }
+  data
+}
+
 # Questionnaire sections as contiguous runs of the data file, which NORC
 # orders by questionnaire. Name prefixes can't define them: 158 columns,
 # such as FWTRIPS and BGHUNT, have none. Each row gives a section's first

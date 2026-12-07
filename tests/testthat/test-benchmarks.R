@@ -76,6 +76,24 @@ test_that("NORC's nonresponse codes become NA without changing estimates", {
   expect_gt(mean(kept$USFISH, na.rm = TRUE), 0.47)
   expect_identical(sum(is.na(people$AGE)), 129L)
 
+  # OBSERVE_TRIPS stores 999 without a label; real counts stop at 365.
+  trips <- get_tracker(path = path, variables = c(OBSERVE_TRIPS, PERWGT))
+  trips_kept <- get_tracker(
+    path = path,
+    variables = c(OBSERVE_TRIPS, PERWGT),
+    reserved = "keep"
+  )
+  expect_identical(
+    sum(is.na(trips$OBSERVE_TRIPS)) - sum(is.na(trips_kept$OBSERVE_TRIPS)),
+    188L
+  )
+  expect_lte(max(trips$OBSERVE_TRIPS, na.rm = TRUE), 365)
+  mean_trips <- function(x) {
+    weighted.mean(x$OBSERVE_TRIPS, x$PERWGT, na.rm = TRUE)
+  }
+  expect_equal(mean_trips(trips), 12.8, tolerance = 0.01)
+  expect_equal(mean_trips(trips_kept), 30.2, tolerance = 0.01)
+
   numbers <- c("estimate", "sample_n", "n_eff", "deff", "affirmative_n")
   for (min_age in c(6L, 16L)) {
     expect_identical(

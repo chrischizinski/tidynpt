@@ -4,13 +4,15 @@
 \alias{tracker_reserved_to_na}
 \title{Replace NORC's nonresponse codes with `NA`}
 \usage{
-tracker_reserved_to_na(data, cols = tidyselect::everything())
+tracker_reserved_to_na(data, cols = tidyselect::everything(), year = NULL)
 }
 \arguments{
 \item{data}{A tibble from [get_tracker()].}
 
 \item{cols}{<[`tidy-select`][dplyr::dplyr_tidy_select]> Columns to
 convert. Defaults to every column.}
+
+\item{year}{Participation year. Omit to use the latest known release.}
 }
 \value{
 `data` with the selected columns converted.
@@ -19,6 +21,7 @@ convert. Defaults to every column.}
 Applies the `reserved = "na"` rule of [get_tracker()] to data that was
 read with `reserved = "keep"`. A value becomes `NA` when its value label
 marks it as nonresponse, such as `DON'T KNOW/SKIPPED/REFUSED`, and that
-value label is removed. Other codes, and columns without value labels,
-are unchanged.
+value label is removed. `999` in `OBSERVE_TRIPS`, which NORC leaves
+unlabeled, also becomes `NA`. Other codes, and other columns without value
+labels, are unchanged.
 }
