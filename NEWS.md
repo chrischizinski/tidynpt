@@ -1,5 +1,11 @@
 # tidynpt 0.0.0.9000
 
+* `tracker_codebook()` variables gain `label_short` (the bracketed tag that
+  starts some labels), `section` (the questionnaire section, from the file's
+  order), and `family` (the check-all question or numbered battery a column
+  belongs to). These are inferred by the package, not published by NORC.
+  `tracker_lookup()` returns them too.
+
 * New `tracker_recode_check_all()` sets the options of check-all questions
   to `NA` for respondents who refused the question or, by default, answered
   "Unsure". NORC codes those options `0`, so such respondents otherwise

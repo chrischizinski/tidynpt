@@ -20,7 +20,8 @@ downloaded again, and a download that doesn't match is rejected.}
 }
 \value{
 A tibble of matching rows from the variables table of
-  [tracker_codebook()]: `name`, `label`, and `position`.
+  [tracker_codebook()]: `name`, `label`, `position`, `label_short`,
+  `section`, and `family`.
 }
 \description{
 Finds variables whose name or question text matches a pattern, using

@@ -52,3 +52,27 @@ tracker_release <- function(year = NULL) {
   }
   releases[index, ]
 }
+
+# Questionnaire sections as contiguous runs of the data file, which NORC
+# orders by questionnaire. Name prefixes can't define them: 158 columns,
+# such as FWTRIPS and BGHUNT, have none. Each row gives a section's first
+# position; it runs to the next section.
+tracker_sections <- function(year) {
+  switch(
+    as.character(year),
+    "2025" = tibble::tibble(
+      section = c(
+        "sample",
+        "demographics",
+        "participation",
+        "wildlife_watching",
+        "fishing",
+        "hunting",
+        "archery_shooting",
+        "identity",
+        "interest"
+      ),
+      first = c(1L, 10L, 24L, 84L, 163L, 285L, 403L, 481L, 489L)
+    )
+  )
+}
