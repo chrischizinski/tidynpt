@@ -12,43 +12,43 @@ estimate_tracker(
 )
 }
 \arguments{
-\item{data}{A tibble of person records from [get_tracker()], optionally
-grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
+\item{data}{A tibble of person records from \code{\link[=get_tracker]{get_tracker()}}, optionally
+grouped with \code{\link[dplyr:group_by]{dplyr::group_by()}}. Keep the \code{PERSONID}, \code{AGE}, \code{PERWGT},
 and relevant fishing response columns, named as NORC names them, in
-lower case, or with readable names, as from `get_tracker(names = )`. Use SPSS, Stata, or SAS data for
+lower case, or with readable names, as from \code{get_tracker(names = )}. Use SPSS, Stata, or SAS data for
 estimation. NORC's CSV contains response labels as strings.}
 
-\item{measure}{A fishing measure. Use `"fished"` for participation in the
-release year or `"first_time"` for first-time participation in that year.}
+\item{measure}{A fishing measure. Use \code{"fished"} for participation in the
+release year or \code{"first_time"} for first-time participation in that year.}
 
 \item{min_age}{Minimum age, either 6 or 16. All released person records
 are eligible for the 6+ universe, including children with unknown
 exact age. The 16+ universe uses known ages.}
 
-\item{year}{Participation year of `data`. It sets the source variables
-for `measure` and the `year` column of the result. Omit to use the
+\item{year}{Participation year of \code{data}. It sets the source variables
+for \code{measure} and the \code{year} column of the result. Omit to use the
 latest known release.}
 }
 \value{
 An ungrouped tibble with one row per group and a weighted count
-  of affirmative responses, plus the number of eligible sampled records
-  and affirmative responses. The point estimate uses NORC's case weight.
+of affirmative responses, plus the number of eligible sampled records
+and affirmative responses. The point estimate uses NORC's case weight.
 
-  `n_eff` is Kish's effective sample size for the eligible records,
-  `sum(PERWGT)^2 / sum(PERWGT^2)`. It equals `sample_n` when weights are
-  equal and falls further below it as weights become more variable. Use it
-  to flag groups too thin to support a reliable estimate. It is not a
-  standard error: it reflects weighting alone and ignores NORC's TrueNorth
-  calibration and the clustering of children within households. The
-  release supplies no replicate weights or design variables, so design-based
-  uncertainty cannot be calculated.
+\code{n_eff} is Kish's effective sample size for the eligible records,
+\code{sum(PERWGT)^2 / sum(PERWGT^2)}. It equals \code{sample_n} when weights are
+equal and falls further below it as weights become more variable. Use it
+to flag groups too thin to support a reliable estimate. It is not a
+standard error: it reflects weighting alone and ignores NORC's TrueNorth
+calibration and the clustering of children within households. The
+release supplies no replicate weights or design variables, so design-based
+uncertainty cannot be calculated.
 
-  `deff` is the design effect from weighting, `sample_n / n_eff`, which
-  equals `1 + CV^2` of the weights. A value of 2 means the weights cost
-  half the sample. It shares the limits of `n_eff`. The
-  [weighted analysis article](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
-  shows how to compute standard errors with srvyr and why to read them
-  with care.
+\code{deff} is the design effect from weighting, \code{sample_n / n_eff}, which
+equals \code{1 + CV^2} of the weights. A value of 2 means the weights cost
+half the sample. It shares the limits of \code{n_eff}. The
+\href{https://chrischizinski.com/tidynpt/articles/weighted-analysis.html}{weighted analysis article}
+shows how to compute standard errors with srvyr and why to read them
+with care.
 }
 \description{
 Estimate fishing participation counts

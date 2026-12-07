@@ -13,15 +13,15 @@ tracker_lookup(pattern, year = NULL, path = NULL, include_values = FALSE)
 
 \item{path}{Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
 to use the cached archive or download it from NORC. A cached archive
-whose MD5 checksum differs from the release's `archive_md5` is
+whose MD5 checksum differs from the release's \code{archive_md5} is
 downloaded again, and a download that doesn't match is rejected.}
 
-\item{include_values}{Also match response labels, such as `"Southeast"`.}
+\item{include_values}{Also match response labels, such as \code{"Southeast"}.}
 }
 \value{
 A tibble of matching rows from the variables table of
-  [tracker_codebook()]: `name`, `label`, `position`, `label_short`,
-  `section`, and `family`.
+\code{\link[=tracker_codebook]{tracker_codebook()}}: \code{name}, \code{label}, \code{position}, \code{label_short},
+\code{section}, and \code{family}.
 }
 \description{
 Finds variables whose name or question text matches a pattern, using

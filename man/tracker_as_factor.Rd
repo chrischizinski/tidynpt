@@ -7,25 +7,25 @@
 tracker_as_factor(data, cols = tidyselect::everything())
 }
 \arguments{
-\item{data}{A tibble from [get_tracker()].}
+\item{data}{A tibble from \code{\link[=get_tracker]{get_tracker()}}.}
 
-\item{cols}{<[`tidy-select`][dplyr::dplyr_tidy_select]> Columns to
+\item{cols}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Columns to
 convert. Defaults to every column.}
 }
 \value{
-`data` with the selected columns converted. Variable labels are
-  kept.
+\code{data} with the selected columns converted. Variable labels are
+kept.
 }
 \description{
 Converts each selected column whose values all carry a value label into a
 factor with one level per label, in code order. Levels drop the code
-prefix NORC writes into its labels, so `"1 - Yes"` becomes `"Yes"`.
-Selected labelled columns with unlabelled values, such as `AGE`, become
+prefix NORC writes into its labels, so \code{"1 - Yes"} becomes \code{"Yes"}.
+Selected labelled columns with unlabelled values, such as \code{AGE}, become
 plain numbers instead, because their labels mark only a few special
 values. Columns without value labels are unchanged.
 }
 \details{
 Convert after any recoding that relies on the numeric codes. Run
-[tracker_reserved_to_na()] first, or read with the default
-`reserved = "na"`, so nonresponse does not become a level.
+\code{\link[=tracker_reserved_to_na]{tracker_reserved_to_na()}} first, or read with the default
+\code{reserved = "na"}, so nonresponse does not become a level.
 }

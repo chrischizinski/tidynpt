@@ -10,6 +10,6 @@ tracker_clear_cache()
 Invisibly, the paths of the removed files.
 }
 \description{
-Deletes archives that [get_tracker()] and [tracker_codebook()] saved in
-the package cache. The next call without `path` downloads a fresh copy.
+Deletes archives that \code{\link[=get_tracker]{get_tracker()}} and \code{\link[=tracker_codebook]{tracker_codebook()}} saved in
+the package cache. The next call without \code{path} downloads a fresh copy.
 }
