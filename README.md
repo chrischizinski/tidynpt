@@ -1,4 +1,4 @@
-# tidynpt
+# tidynpt <img src="man/figures/logo.png" align="right" height="139" alt="tidynpt hex logo" />
 
 tidynpt is an independently developed R package for working with public-use
 data from NORC’s National Participation Tracker. NORC publishes the survey

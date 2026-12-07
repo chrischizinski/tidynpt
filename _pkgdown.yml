@@ -1,18 +1,65 @@
 url: https://chrischizinski.com/tidynpt/
+
 template:
   bootstrap: 5
+  light-switch: false
+  bslib:
+    # Colours from the hex sticker.
+    bg: "#FFFFFF"
+    fg: "#1E2B26"
+    primary: "#144C4B"
+    secondary: "#6B8E3E"
+    info: "#76B7CF"
+    warning: "#FDCA5D"
+    danger: "#E26825"
+    link-color: "#1B6B69"
+    link-hover-color: "#E26825"
+    # The navbar uses the dark colour, so it carries the sticker's border green.
+    dark: "#03392A"
+    base_font: {google: "Source Sans 3"}
+    heading_font: {google: "Outfit"}
+    code_font: {google: "JetBrains Mono"}
+    font-size-base: 1.05rem
+    headings-font-weight: 600
+    border-radius: 0.5rem
+    code-color: "#8A3E12"
+
+navbar:
+  bg: dark
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+home:
+  sidebar:
+    structure: [links, license, citation, authors, dev]
 
 reference:
-  - title: Releases and data
+  - title: Get the data
+    desc: >
+      List NORC's releases, read the public-use file into a tibble, and
+      manage the downloaded archive.
     contents:
       - tracker_releases
       - get_tracker
-      - load_tracker_variables
+      - tracker_clear_cache
+  - title: Explore the codebook
+    desc: >
+      Find variables by name or question text, and see how each column codes
+      its answers, without reading the data.
+    contents:
       - tracker_codebook
       - tracker_lookup
+      - tracker_check_all
+      - load_tracker_variables
+  - title: Clean responses
+    desc: >
+      Turn nonresponse codes into `NA`, labels into factors, and unanswered
+      check-all questions into missing values.
+    contents:
       - tracker_reserved_to_na
       - tracker_as_factor
-      - tracker_check_all
       - tracker_recode_check_all
-      - tracker_clear_cache
+  - title: Estimate participation
+    contents:
       - estimate_tracker
