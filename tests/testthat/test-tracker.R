@@ -118,6 +118,36 @@ test_that("nonresponse codes in variable selections and CSV text become NA", {
   )
 })
 
+test_that("unlabelled 999 trips become NA, but only in OBSERVE_TRIPS", {
+  # NORC stores 999 in OBSERVE_TRIPS without a label. Real counts stop at
+  # 365, so 999 would more than double the mean. A 999 in another unlabelled
+  # count column is not documented as a code and must survive.
+  csv <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(
+    tibble::tibble(OBSERVE_TRIPS = c(3, 999, 365), FWTRIPS = c(1, 2, 999)),
+    csv
+  )
+  data <- get_tracker(path = csv)
+  expect_identical(data$OBSERVE_TRIPS, c(3, NA, 365))
+  expect_identical(data$FWTRIPS, c(1, 2, 999))
+  expect_identical(
+    get_tracker(path = csv, names = "lower")$observe_trips,
+    c(3, NA, 365)
+  )
+
+  kept <- get_tracker(path = csv, reserved = "keep")
+  expect_identical(kept$OBSERVE_TRIPS, c(3, 999, 365))
+  expect_identical(
+    tracker_reserved_to_na(kept)$OBSERVE_TRIPS,
+    c(3, NA, 365)
+  )
+  # Converting other columns leaves OBSERVE_TRIPS as the user selected.
+  expect_identical(
+    tracker_reserved_to_na(kept, FWTRIPS)$OBSERVE_TRIPS,
+    c(3, 999, 365)
+  )
+})
+
 test_that("lower-case names change only the names, and selection uses them", {
   path <- withr::local_tempfile(fileext = ".sav")
   haven::write_sav(nonresponse_fixture(), path)

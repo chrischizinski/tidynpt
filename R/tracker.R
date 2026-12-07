@@ -39,9 +39,11 @@
 #'   label is removed. In NORC's CSV, cells holding such a label become `NA`.
 #'   SPSS user-defined missing codes also become `NA`. Other codes are kept,
 #'   including `77 - Unsure`, the `AGE` top code `90`, and values in columns
-#'   without value labels. In 2025, `OBSERVE_TRIPS` holds unlabeled `999`
-#'   values that NORC does not document, and these are kept. NORC's SAS data
-#'   file has no value labels, so its nonresponse codes are kept.
+#'   without value labels. The exception is `999` in `OBSERVE_TRIPS`, which
+#'   NORC leaves unlabeled and does not document. It becomes `NA` in every
+#'   file format, because no other value exceeds 365 trips a year. NORC's
+#'   SAS data file has no value labels, so its other nonresponse codes are
+#'   kept.
 #'
 #'   With `reserved = "keep"`, codes are returned as stored, and SPSS
 #'   user-defined missing codes are retained with their `na_values`.
@@ -123,6 +125,7 @@ get_tracker <- function(
   }
   if (reserved == "na") {
     data[] <- lapply(data, reserved_to_na)
+    data <- unlabelled_to_na(data, release$year)
   }
   data[] <- switch(
     values,
