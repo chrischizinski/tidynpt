@@ -64,6 +64,12 @@ columns after import, for example to group by region while keeping
 responses numeric. Set `names = "lower"` for lower-case column names, such
 as `usfish`; `estimate_tracker()` accepts either case.
 
+Check-all questions, such as which fish species someone fished for, store
+one yes/no column per option. NORC codes every option `0` when a respondent
+refused the question or answered "Unsure", so those answers count as "chose
+none". `tracker_recode_check_all()` sets those options to `NA`, and
+`tracker_check_all()` lists the question families.
+
 ```r
 people |>
   tracker_as_factor(AFWA_REGION) |>
