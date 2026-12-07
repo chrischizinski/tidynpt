@@ -66,8 +66,8 @@ as `usfish`; `estimate_tracker()` accepts either case.
 
 Check-all questions, such as which fish species someone fished for, store
 one yes/no column per option. NORC codes every option `0` when a respondent
-refused the question, so refusals count as "chose none".
-`tracker_recode_refusals()` sets those options to `NA`, and
+refused the question or answered "Unsure", so those answers count as "chose
+none". `tracker_recode_check_all()` sets those options to `NA`, and
 `tracker_check_all()` lists the question families.
 
 ```r

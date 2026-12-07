@@ -1,5 +1,5 @@
 # Builds inst/extdata/check_all_2025.csv, the check-all question families
-# that tracker_recode_refusals() uses. Run from the package root with the
+# that tracker_recode_check_all() uses. Run from the package root with the
 # NORC archive available:
 #   TIDYNPT_ARCHIVE=/path/NORC_TRACKER_PUF_2026.zip Rscript data-raw/check_all.R
 #
@@ -42,7 +42,7 @@ families <- lapply(grep("_REF$", columns), function(ref) {
     family = sub("_REF$", "", columns[[ref]]),
     refused = columns[[ref]],
     item = items,
-    # An "unsure" answer is not a choice, so it can't contradict a refusal.
+    # An "Unsure" column marks a respondent who gave no answer, like a refusal.
     unsure = grepl("_DK$", items)
   )
 })

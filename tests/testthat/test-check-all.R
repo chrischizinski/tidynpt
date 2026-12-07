@@ -1,4 +1,4 @@
-# NORC codes every option of a refused check-all question 0, the same as an
+# NORC codes every option of an unanswered check-all question 0, the same as an
 # option not chosen. These rows copy that structure for the boating question:
 # respondent 1 chose motorized boating, 2 chose nothing, 3 refused, 4 refused
 # and also chose an option, and 5 was not asked.
@@ -13,7 +13,7 @@ boating <- function() {
 
 test_that("refused check-all questions stop counting as 'chose none'", {
   data <- boating()[1:3, ]
-  recoded <- tracker_recode_refusals(data)
+  recoded <- tracker_recode_check_all(data)
 
   # The refusal no longer lowers the share choosing motorized boating.
   expect_equal(mean(data$MOTORBOAT), 1 / 3)
@@ -25,19 +25,47 @@ test_that("refused check-all questions stop counting as 'chose none'", {
 })
 
 test_that("a refusal that also chooses an option keeps the answer and warns", {
-  expect_snapshot(recoded <- tracker_recode_refusals(boating()))
+  expect_snapshot(recoded <- tracker_recode_check_all(boating()))
   expect_identical(recoded$MOTORBOAT, c(1, 0, NA, 1, NA))
 })
 
-test_that("an 'Unsure' option is not an answer that blocks the recode", {
-  data <- tibble::tibble(
-    TS_PUBOUTDOOR = c(0, 1),
-    TS_RANGE_DK = c(1, 0),
-    TS_RANGE_REF = c(1, 0)
+# Wildlife-watching locations: respondent 1 chose federal land, 2 answered
+# "Unsure", 3 refused and was marked unsure, and 4 was unsure but also chose
+# state land.
+locations <- function() {
+  tibble::tibble(
+    W_FEDLAND = c(1, 0, 0, 0),
+    W_STATELAND = c(0, 0, 0, 1),
+    W_LOC_DK = c(0, 1, 1, 1),
+    W_LOC_REF = c(0, 0, 1, 0)
   )
-  recoded <- expect_no_warning(tracker_recode_refusals(data))
-  expect_identical(recoded$TS_PUBOUTDOOR, c(NA, 1))
-  expect_identical(recoded$TS_RANGE_DK, c(NA, 0))
+}
+
+test_that("an 'Unsure' answer is no answer, unless the user keeps it", {
+  data <- locations()[1:3, ]
+  recoded <- expect_no_warning(tracker_recode_check_all(data))
+
+  # Unsure is not "not federal land", so it leaves the denominator.
+  expect_identical(recoded$W_FEDLAND, c(1, NA, NA))
+  expect_identical(mean(recoded$W_FEDLAND, na.rm = TRUE), 1)
+  # The record of who was unsure or refused is kept.
+  expect_identical(recoded$W_LOC_DK, data$W_LOC_DK)
+  expect_identical(recoded$W_LOC_REF, data$W_LOC_REF)
+
+  kept <- tracker_recode_check_all(data, unsure = "keep")
+  expect_identical(kept$W_FEDLAND, c(1, 0, NA))
+})
+
+test_that("an 'Unsure' answer that also chooses an option keeps the answer", {
+  expect_snapshot(recoded <- tracker_recode_check_all(locations()))
+  expect_identical(recoded$W_STATELAND, c(0, NA, NA, 1))
+})
+
+test_that("a missing 'Unsure' column is reported, and refusals still recode", {
+  data <- locations()[1:3, c("W_FEDLAND", "W_LOC_REF")]
+  expect_snapshot(recoded <- tracker_recode_check_all(data))
+  expect_identical(recoded$W_FEDLAND, c(1, 0, NA))
+  expect_no_warning(tracker_recode_check_all(data, unsure = "keep"))
 })
 
 test_that("the recode works for every way get_tracker() returns values", {
@@ -55,27 +83,27 @@ test_that("the recode works for every way get_tracker() returns values", {
   lower <- dplyr::rename_with(data, tolower)
 
   expect_identical(
-    as.numeric(tracker_recode_refusals(labelled)$MOTORBOAT),
+    as.numeric(tracker_recode_check_all(labelled)$MOTORBOAT),
     c(1, 0, NA)
   )
   expect_identical(
-    as.character(tracker_recode_refusals(factors)$MOTORBOAT),
+    as.character(tracker_recode_check_all(factors)$MOTORBOAT),
     c("Yes", "No", NA)
   )
   expect_identical(
-    tracker_recode_refusals(csv_text)$MOTORBOAT,
+    tracker_recode_check_all(csv_text)$MOTORBOAT,
     c("1 - Yes", "0 - No", NA)
   )
-  expect_identical(tracker_recode_refusals(lower)$motorboat, c(1, 0, NA))
+  expect_identical(tracker_recode_check_all(lower)$motorboat, c(1, 0, NA))
 })
 
 test_that("options without their refusal column are kept and reported", {
   data <- boating()[1:3, ]
-  expect_snapshot(kept <- tracker_recode_refusals(data[c("MOTORBOAT")]))
+  expect_snapshot(kept <- tracker_recode_check_all(data[c("MOTORBOAT")]))
   expect_identical(kept$MOTORBOAT, data$MOTORBOAT)
   # Columns outside any family pass through silently.
   other <- tibble::tibble(AGE = c(30, 40))
-  expect_identical(expect_no_warning(tracker_recode_refusals(other)), other)
+  expect_identical(expect_no_warning(tracker_recode_check_all(other)), other)
 })
 
 test_that("check-all families are listed per release", {
@@ -101,7 +129,7 @@ test_that("check-all families are listed per release", {
 
 # The family table is inferred from the file layout, so check it against the
 # data: a family is real only if its refusers chose nothing in it.
-test_that("each family's refusers chose no option in the 2025 data", {
+test_that("each family's unanswered rows chose no option in the 2025 data", {
   skip_on_cran()
   path <- Sys.getenv("TIDYNPT_ARCHIVE")
   skip_if(!nzchar(path) || !file.exists(path), "TIDYNPT_ARCHIVE is not set.")
@@ -113,16 +141,17 @@ test_that("each family's refusers chose no option in the 2025 data", {
     unique(families$family),
     function(family) {
       rows <- families[families$family == family, ]
-      refused <- data[[rows$refused[[1]]]] %in% 1
+      markers <- c(rows$refused[[1]], rows$item[rows$unsure])
+      unanswered <- Reduce(`|`, lapply(data[markers], `%in%`, 1))
       chose <- Reduce(`|`, lapply(data[rows$item[!rows$unsure]], `%in%`, 1))
-      sum(refused & chose)
+      sum(unanswered & chose)
     },
     integer(1)
   )
   expect_identical(conflicts[conflicts > 0], c(BOAT = 13L))
 
   # Refusals pulled the 'yes' share of interest items toward zero.
-  recoded <- suppressWarnings(tracker_recode_refusals(data))
+  recoded <- suppressWarnings(tracker_recode_check_all(data))
   expect_identical(
     sum(is.na(recoded$INT_FISHING) & !is.na(data$INT_FISHING)),
     745L
@@ -131,4 +160,13 @@ test_that("each family's refusers chose no option in the 2025 data", {
     mean(recoded$INT_FISHING, na.rm = TRUE),
     mean(data$INT_FISHING, na.rm = TRUE)
   )
+
+  # "Unsure" answers to the location questions change only by default.
+  kept <- suppressWarnings(tracker_recode_check_all(data, unsure = "keep"))
+  newly_na <- function(column) {
+    sum(is.na(recoded[[column]]) & !is.na(kept[[column]]))
+  }
+  expect_identical(newly_na("W_FEDLAND"), 435L)
+  expect_identical(newly_na("H_FEDLAND"), 297L)
+  expect_identical(newly_na("TS_PUBOUTDOOR"), 0L)
 })

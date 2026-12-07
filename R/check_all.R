@@ -16,7 +16,7 @@
 #'   refusal column), `item` (the option column), and `unsure`, `TRUE` for
 #'   options such as `TS_RANGE_DK` that record an "Unsure" answer rather
 #'   than a choice. Items include "none" and "other" options.
-#' @seealso [tracker_recode_refusals()]
+#' @seealso [tracker_recode_check_all()]
 #' @export
 tracker_check_all <- function(year = NULL) {
   release <- tracker_release(year)
@@ -41,38 +41,51 @@ tracker_check_all <- function(year = NULL) {
   )
 }
 
-#' Set the options of refused check-all questions to `NA`
+#' Set unanswered check-all options to `NA`
 #'
-#' NORC codes every option of a refused check-all question `0`, so a
-#' refusal reads as "chose none of these" and pulls the share choosing each
-#' option toward zero. This function sets the options to `NA` on rows where
-#' the family's refusal column is `1`, so `mean()` and other summaries leave
-#' those respondents out. The refusal column itself is kept.
+#' NORC codes every option of a check-all question `0` when the respondent
+#' refused it or answered "Unsure", the same as an option not chosen. Those
+#' rows read as "chose none of these" and pull the share choosing each
+#' option toward zero. This function sets the options to `NA` on those rows,
+#' so `mean()` and other summaries leave them out.
 #'
-#' A row is left unchanged when it marks a refusal and also chooses an
-#' option, because the choice is an answer. In 2025 this happens on 13 rows
-#' of `BOAT_REF`, and a warning reports such rows. An "Unsure" option, such
-#' as `TS_RANGE_DK`, is not a choice, so it is set to `NA` with the rest.
+#' A row counts as unanswered when the family's refusal column (`*_REF`) is
+#' `1` or, with `unsure = "na"`, its "Unsure" column (`*_DK`) is `1`. These
+#' two columns are kept as the record of who refused or was unsure. In 2025,
+#' `W_LOC`, `H_LOC`, and `TS_RANGE` have an "Unsure" column.
 #'
-#' Run this before [tracker_as_factor()] or [estimate_tracker()] summaries
-#' of option columns. Families are listed by [tracker_check_all()].
+#' A row is left unchanged when it is unanswered and also chooses an option,
+#' because the choice is an answer. In 2025 this happens on 13 rows of the
+#' `BOAT` family, and a warning reports such rows.
+#'
+#' Run this before [tracker_as_factor()] or summaries of option columns.
+#' Families are listed by [tracker_check_all()].
 #'
 #' @param data A tibble from [get_tracker()], with NORC's or lower-case
-#'   column names and values as labelled codes, plain codes, or factors.
-#'   Only families whose refusal column is present are changed.
+#'   column names and values as labelled codes, plain codes, factors, or
+#'   NORC's CSV text. Only families whose refusal column is present are
+#'   changed.
+#' @param unsure How to treat an "Unsure" answer. `"na"`, the default,
+#'   sets the family's options to `NA`, as for a refusal. `"keep"` leaves
+#'   them as coded.
 #' @inheritParams get_tracker
-#' @return `data` with the options of refused questions set to `NA`.
+#' @return `data` with the options of unanswered questions set to `NA`.
 #' @export
 #' @examples
 #' \dontrun{
 #' get_tracker(variables = starts_with("INT_")) |>
-#'   tracker_recode_refusals() |>
+#'   tracker_recode_check_all() |>
 #'   dplyr::summarise(dplyr::across(INT_WW:INT_NONE, \(x) mean(x, na.rm = TRUE)))
 #' }
-tracker_recode_refusals <- function(data, year = NULL) {
+tracker_recode_check_all <- function(
+  data,
+  unsure = c("na", "keep"),
+  year = NULL
+) {
+  unsure <- rlang::arg_match(unsure)
   families <- tracker_check_all(year)
   conflicts <- character()
-  unrecoded <- character()
+  missing <- character()
 
   for (family in unique(families$family)) {
     rows <- families[families$family == family, ]
@@ -84,41 +97,46 @@ tracker_recode_refusals <- function(data, year = NULL) {
       next
     }
     if (is.na(refused_column)) {
-      unrecoded <- c(unrecoded, rows$refused[[1]])
+      missing <- c(missing, rows$refused[[1]])
       next
     }
 
-    refused <- is_yes(data[[refused_column]])
-    choices <- items[present & !rows$unsure]
-    chose <- Reduce(`|`, lapply(data[choices], is_yes), FALSE)
-    conflict <- refused & chose
+    unanswered <- is_yes(data[[refused_column]])
+    markers <- rows$unsure
+    if (unsure == "na" && any(markers)) {
+      if (all(present[markers])) {
+        unanswered <- unanswered |
+          Reduce(`|`, lapply(data[items[markers]], is_yes))
+      } else {
+        missing <- c(missing, rows$item[markers & !present])
+      }
+    }
+    options <- items[present & !markers]
+    chose <- Reduce(`|`, lapply(data[options], is_yes), FALSE)
+    conflict <- unanswered & chose
     if (any(conflict)) {
+      n <- sum(conflict)
       conflicts <- c(
         conflicts,
-        paste0(
-          refused_column,
-          " (",
-          sum(conflict),
-          if (sum(conflict) == 1L) " row)" else " rows)"
-        )
+        paste0(family, " (", n, if (n == 1L) " row)" else " rows)")
       )
     }
-    recode <- refused & !conflict
-    for (item in items[present]) {
-      data[[item]][recode] <- NA
+    recode <- unanswered & !conflict
+    for (option in options) {
+      data[[option]][recode] <- NA
     }
   }
 
   if (length(conflicts) > 0L) {
     cli::cli_warn(c(
-      "Some rows mark a refusal and also choose an option.",
+      "Some rows refuse or answer \"Unsure\" and also choose an option.",
       "i" = "These rows were left unchanged: {conflicts}."
     ))
   }
-  if (length(unrecoded) > 0L) {
+  if (length(missing) > 0L) {
     cli::cli_warn(c(
-      "Options of some check-all questions were kept as coded.",
-      "x" = "Missing refusal columns: {.field {unrecoded}}.",
+      "Some unanswered check-all options were kept as coded.",
+      "x" = "Missing columns: {.field {missing}}.",
       "i" = "Include these columns when importing with {.fn get_tracker}."
     ))
   }

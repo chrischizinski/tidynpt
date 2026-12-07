@@ -1,9 +1,10 @@
 # tidynpt 0.0.0.9000
 
-* New `tracker_recode_refusals()` sets the options of refused check-all
-  questions to `NA`. NORC codes them `0`, so a refusal otherwise counts as
-  choosing none of the options. Rows that refuse and also choose an option
-  are kept and reported. New `tracker_check_all()` lists the 36 check-all
+* New `tracker_recode_check_all()` sets the options of check-all questions
+  to `NA` for respondents who refused the question or, by default, answered
+  "Unsure". NORC codes those options `0`, so such respondents otherwise
+  count as choosing none of them. Rows that also choose an option are kept
+  and reported. New `tracker_check_all()` lists the 36 check-all
   families in 2025, which the package infers from the file layout because
   NORC publishes no list.
 

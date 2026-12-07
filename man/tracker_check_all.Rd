@@ -29,5 +29,5 @@ NORC's variable label for `INT_REF` describes the identity question, but
 its position and responses place it with the `INT_*` interest items.
 }
 \seealso{
-[tracker_recode_refusals()]
+[tracker_recode_check_all()]
 }
