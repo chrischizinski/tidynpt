@@ -19,60 +19,60 @@ get_tracker(
 
 \item{path}{Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
 to use the cached archive or download it from NORC. A cached archive
-whose MD5 checksum differs from the release's `archive_md5` is
+whose MD5 checksum differs from the release's \code{archive_md5} is
 downloaded again, and a download that doesn't match is rejected.}
 
 \item{variables}{Optional tidyselect expression for source columns.}
 
 \item{member}{Exact archive member path. Required when the ZIP contains
 more than one supported data file and no release default matches.
-Each release defaults to the `data_file` listed by [tracker_releases()];
+Each release defaults to the \code{data_file} listed by \code{\link[=tracker_releases]{tracker_releases()}};
 for 2025, the labeled SPSS file.}
 
-\item{reserved}{How to return NORC's nonresponse codes. `"na"`, the
-default, replaces them with `NA` so that summaries such as `mean()` and
-`sum()` leave them out. `"keep"` returns the source codes unchanged.}
+\item{reserved}{How to return NORC's nonresponse codes. \code{"na"}, the
+default, replaces them with \code{NA} so that summaries such as \code{mean()} and
+\code{sum()} leave them out. \code{"keep"} returns the source codes unchanged.}
 
-\item{values}{How to return labelled response columns. `"labelled"`,
+\item{values}{How to return labelled response columns. \code{"labelled"},
 the default, keeps the numeric codes with their value labels attached.
-`"codes"` returns plain numbers, with labels available from
-[tracker_codebook()]. `"labels"` returns factors, as
-[tracker_as_factor()] describes.}
+\code{"codes"} returns plain numbers, with labels available from
+\code{\link[=tracker_codebook]{tracker_codebook()}}. \code{"labels"} returns factors, as
+\code{\link[=tracker_as_factor]{tracker_as_factor()}} describes.}
 
-\item{names}{How to return column names. `"source"`, the default, keeps
-NORC's names, such as `PERSONID` and `USFISH`. `"lower"` returns them in
-lower case, such as `personid` and `usfish`. `"readable"` returns names
-written from NORC's question text, such as `person_id`, `fish_2025`,
-and `fish_barrier_low_fish`. The `name_readable` column of
-[tracker_codebook()] lists them. Write `variables` with the names you
-request. [estimate_tracker()] and [tracker_recode_check_all()] accept
+\item{names}{How to return column names. \code{"source"}, the default, keeps
+NORC's names, such as \code{PERSONID} and \code{USFISH}. \code{"lower"} returns them in
+lower case, such as \code{personid} and \code{usfish}. \code{"readable"} returns names
+written from NORC's question text, such as \code{person_id}, \code{fish_2025},
+and \code{fish_barrier_low_fish}. The \code{name_readable} column of
+\code{\link[=tracker_codebook]{tracker_codebook()}} lists them. Write \code{variables} with the names you
+request. \code{\link[=estimate_tracker]{estimate_tracker()}} and \code{\link[=tracker_recode_check_all]{tracker_recode_check_all()}} accept
 any of the three.}
 }
 \value{
 A tibble with the source file's rows and column names, named as
-  set by `names`. Variable
-  labels are retained when present. CSV column types are inferred across
-  all rows, and CSV columns hold NORC's label text as stored.
+set by \code{names}. Variable
+labels are retained when present. CSV column types are inferred across
+all rows, and CSV columns hold NORC's label text as stored.
 
-  Value labels drop the code prefix NORC writes into them, so `"1 - Yes"`
-  becomes `"Yes"`. NORC's SPSS file cuts value labels at 60 characters.
-  When the data come from the release ZIP, those labels are completed
-  from the ZIP's codebook workbook.
+Value labels drop the code prefix NORC writes into them, so \code{"1 - Yes"}
+becomes \code{"Yes"}. NORC's SPSS file cuts value labels at 60 characters.
+When the data come from the release ZIP, those labels are completed
+from the ZIP's codebook workbook.
 
-  With `reserved = "na"`, a value becomes `NA` when its value label marks
-  it as nonresponse, such as `99 - DON'T KNOW/SKIPPED/REFUSED` in most
-  2025 response columns and `999` in `AGE` and `TS_DISTANCE`. That value
-  label is removed. In NORC's CSV, cells holding such a label become `NA`.
-  SPSS user-defined missing codes also become `NA`. Other codes are kept,
-  including `77 - Unsure`, the `AGE` top code `90`, and values in columns
-  without value labels. The exception is `999` in `OBSERVE_TRIPS`, which
-  NORC leaves unlabeled and does not document. It becomes `NA` in every
-  file format, because no other value exceeds 365 trips a year. NORC's
-  SAS data file has no value labels, so its other nonresponse codes are
-  kept.
+With \code{reserved = "na"}, a value becomes \code{NA} when its value label marks
+it as nonresponse, such as \verb{99 - DON'T KNOW/SKIPPED/REFUSED} in most
+2025 response columns and \code{999} in \code{AGE} and \code{TS_DISTANCE}. That value
+label is removed. In NORC's CSV, cells holding such a label become \code{NA}.
+SPSS user-defined missing codes also become \code{NA}. Other codes are kept,
+including \code{77 - Unsure}, the \code{AGE} top code \code{90}, and values in columns
+without value labels. The exception is \code{999} in \code{OBSERVE_TRIPS}, which
+NORC leaves unlabeled and does not document. It becomes \code{NA} in every
+file format, because no other value exceeds 365 trips a year. NORC's
+SAS data file has no value labels, so its other nonresponse codes are
+kept.
 
-  With `reserved = "keep"`, codes are returned as stored, and SPSS
-  user-defined missing codes are retained with their `na_values`.
+With \code{reserved = "keep"}, codes are returned as stored, and SPSS
+user-defined missing codes are retained with their \code{na_values}.
 }
 \description{
 Read National Participation Tracker microdata

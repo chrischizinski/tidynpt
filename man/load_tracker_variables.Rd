@@ -11,21 +11,21 @@ load_tracker_variables(year = NULL, path = NULL, member = NULL)
 
 \item{path}{Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
 to use the cached archive or download it from NORC. A cached archive
-whose MD5 checksum differs from the release's `archive_md5` is
+whose MD5 checksum differs from the release's \code{archive_md5} is
 downloaded again, and a download that doesn't match is rejected.}
 
 \item{member}{Exact archive member path. Required when the ZIP contains
 more than one supported data file and no release default matches.
-Each release defaults to the `data_file` listed by [tracker_releases()];
+Each release defaults to the \code{data_file} listed by \code{\link[=tracker_releases]{tracker_releases()}};
 for 2025, the labeled SPSS file.}
 }
 \value{
 A tibble with one row per source variable and columns for its
-  name, embedded label, and storage type. Labels absent from the source
-  file are returned as missing values.
+name, embedded label, and storage type. Labels absent from the source
+file are returned as missing values.
 }
 \description{
-This function is deprecated. Use [tracker_codebook()] for variable names
-and question text, or [tracker_lookup()] to search them. Both read NORC's
+This function is deprecated. Use \code{\link[=tracker_codebook]{tracker_codebook()}} for variable names
+and question text, or \code{\link[=tracker_lookup]{tracker_lookup()}} to search them. Both read NORC's
 codebook instead of the whole data file.
 }
