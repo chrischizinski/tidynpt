@@ -22,7 +22,7 @@ A tibble.
 
   The variables table has one row per data column, with its name, NORC's
   full question text as `label`, and its position in the data file. The
-  package adds four columns, inferred from the 2025 file rather than
+  package adds seven columns, inferred from the 2025 file rather than
   published by NORC:
 
   * `label_short`, the bracketed tag that starts some labels, such as
@@ -46,17 +46,32 @@ A tibble.
     `hunt_`, `boat_`, `archery_`, and `target_` (target shooting). Year
     columns end in the year, such as `fish_2022`, and check-all
     companions end in `_none`, `_unsure`, or `_refused`.
+  * `value_scheme`, how the column codes its answers, read from the value
+    labels: `"yes_no_01"` (0 = No, 1 = Yes), `"yes_no_12"` (1 = Yes,
+    2 = No, sometimes 77 = Unsure), `"categorical"` (other labelled
+    answers, such as `SEX` or `AGEGROUP`), or `"unlabelled"` (plain values,
+    such as weights, day counts, and `AGE`, which labels only its top code
+    `90`). Nonresponse codes are not counted.
+  * `has_nonresponse`, `TRUE` when [get_tracker()] can turn a code in the
+    column into `NA` by default. This includes the unlabelled `999` in
+    `OBSERVE_TRIPS`.
+  * `label_source`, where the column's value labels come from:
+    `"workbook"` (NORC's codebook workbook), `"workbook_and_spss"` (the
+    workbook plus a nonresponse code that only NORC's SPSS file labels),
+    or `"none"`.
 
   The values table has one row per response code. `value` and
   `value_label` are NORC's code and label as published, with the code as
-  text. The package adds three columns: `value_num`, the code as a number
+  text. In 2025 the workbook omits the nonresponse code `99` of six 0/1
+  columns, such as `BGHUNT`, that the SPSS file labels. The table adds
+  those rows, with the SPSS file's label, and `label_source` marks the
+  columns. The package adds three columns: `value_num`, the code as a number
   (`NA` if the code is not numeric); `value_type`, `"nonresponse"` for
   codes [get_tracker()] turns into `NA` by default and `"response"`
   otherwise; and `label_clean`, the label without NORC's code prefix, as
   [get_tracker()] returns it. Columns without value labels, such as day
   and trip counts, have no rows. So `OBSERVE_TRIPS` has none, although
-  [get_tracker()] turns its unlabeled `999` into `NA`. In 2025 the workbook omits the
-  nonresponse code of six columns that the SPSS file labels.
+  [get_tracker()] turns its unlabeled `999` into `NA`.
 }
 \description{
 Read NORC's public-use codebook

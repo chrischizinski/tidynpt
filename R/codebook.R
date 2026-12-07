@@ -7,7 +7,7 @@
 #'
 #'   The variables table has one row per data column, with its name, NORC's
 #'   full question text as `label`, and its position in the data file. The
-#'   package adds four columns, inferred from the 2025 file rather than
+#'   package adds seven columns, inferred from the 2025 file rather than
 #'   published by NORC:
 #'
 #'   * `label_short`, the bracketed tag that starts some labels, such as
@@ -31,17 +31,32 @@
 #'     `hunt_`, `boat_`, `archery_`, and `target_` (target shooting). Year
 #'     columns end in the year, such as `fish_2022`, and check-all
 #'     companions end in `_none`, `_unsure`, or `_refused`.
+#'   * `value_scheme`, how the column codes its answers, read from the value
+#'     labels: `"yes_no_01"` (0 = No, 1 = Yes), `"yes_no_12"` (1 = Yes,
+#'     2 = No, sometimes 77 = Unsure), `"categorical"` (other labelled
+#'     answers, such as `SEX` or `AGEGROUP`), or `"unlabelled"` (plain values,
+#'     such as weights, day counts, and `AGE`, which labels only its top code
+#'     `90`). Nonresponse codes are not counted.
+#'   * `has_nonresponse`, `TRUE` when [get_tracker()] can turn a code in the
+#'     column into `NA` by default. This includes the unlabelled `999` in
+#'     `OBSERVE_TRIPS`.
+#'   * `label_source`, where the column's value labels come from:
+#'     `"workbook"` (NORC's codebook workbook), `"workbook_and_spss"` (the
+#'     workbook plus a nonresponse code that only NORC's SPSS file labels),
+#'     or `"none"`.
 #'
 #'   The values table has one row per response code. `value` and
 #'   `value_label` are NORC's code and label as published, with the code as
-#'   text. The package adds three columns: `value_num`, the code as a number
+#'   text. In 2025 the workbook omits the nonresponse code `99` of six 0/1
+#'   columns, such as `BGHUNT`, that the SPSS file labels. The table adds
+#'   those rows, with the SPSS file's label, and `label_source` marks the
+#'   columns. The package adds three columns: `value_num`, the code as a number
 #'   (`NA` if the code is not numeric); `value_type`, `"nonresponse"` for
 #'   codes [get_tracker()] turns into `NA` by default and `"response"`
 #'   otherwise; and `label_clean`, the label without NORC's code prefix, as
 #'   [get_tracker()] returns it. Columns without value labels, such as day
 #'   and trip counts, have no rows. So `OBSERVE_TRIPS` has none, although
-#'   [get_tracker()] turns its unlabeled `999` into `NA`. In 2025 the workbook omits the
-#'   nonresponse code of six columns that the SPSS file labels.
+#'   [get_tracker()] turns its unlabeled `999` into `NA`.
 #' @export
 tracker_codebook <- function(
   year = NULL,
@@ -65,38 +80,57 @@ tracker_codebook <- function(
     path <- extract_tracker_file(path, member, directory)
   }
 
-  if (table == "variables") {
-    data <- readxl::read_excel(path, sheet = "Variable List")
-    variables <- tibble::tibble(
-      name = data[["Variable"]],
-      label = data[["Label"]],
-      position = as.integer(data[["Position"]])
-    )
-    return(describe_variables(variables, release$year))
+  values <- read_values(path, release$year)
+  if (table == "values") {
+    return(values)
   }
+  data <- readxl::read_excel(path, sheet = "Variable List")
+  variables <- tibble::tibble(
+    name = data[["Variable"]],
+    label = data[["Label"]],
+    position = as.integer(data[["Position"]])
+  )
+  describe_variables(variables, values, release$year)
+}
 
-  readxl::read_excel(path, sheet = "Codebook", col_types = "text") |>
+read_values <- function(path, year) {
+  values <- readxl::read_excel(path, sheet = "Codebook", col_types = "text") |>
     dplyr::transmute(
       name = .data$Variable,
       value = .data$Value,
       value_label = .data[["Value Label"]]
     ) |>
     tidyr::fill("name") |>
-    dplyr::filter(!is.na(.data$value)) |>
-    dplyr::mutate(
-      value_num = suppressWarnings(as.numeric(.data$value)),
-      value_type = dplyr::if_else(
-        grepl(reserved_label, .data$value_label, ignore.case = TRUE),
-        "nonresponse",
-        "response"
-      ),
-      label_clean = strip_prefix_text(.data$value_label, .data$value_num)
-    )
+    dplyr::filter(!is.na(.data$value))
+
+  # Add the codes the workbook leaves out but the SPSS file labels, after
+  # their variable's other codes. A workbook that already has them, or lacks
+  # the variable, is left alone.
+  missing <- spss_only_labels(year)
+  missing <- missing[
+    missing$name %in%
+      values$name &
+      !paste(missing$name, missing$value) %in%
+        paste(values$name, values$value),
+  ]
+  values <- rbind(values, missing)
+  values <- values[order(match(values$name, unique(values$name))), ]
+
+  dplyr::mutate(
+    values,
+    value_num = suppressWarnings(as.numeric(.data$value)),
+    value_type = dplyr::if_else(
+      grepl(reserved_label, .data$value_label, ignore.case = TRUE),
+      "nonresponse",
+      "response"
+    ),
+    label_clean = strip_prefix_text(.data$value_label, .data$value_num)
+  )
 }
 
 label_tag <- "^\\[([^]]*)\\]"
 
-describe_variables <- function(variables, year) {
+describe_variables <- function(variables, values, year) {
   tagged <- grepl(label_tag, variables$label)
   variables$label_short <- NA_character_
   variables$label_short[tagged] <- sub(
@@ -126,7 +160,46 @@ describe_variables <- function(variables, year) {
 
   readable <- readable_names(year)
   variables$name_readable <- unname(readable[variables$name])
+
+  response <- values[values$value_type == "response", ]
+  variables$value_scheme <- vapply(
+    variables$name,
+    function(name) {
+      rows <- response$name == name
+      value_scheme(response$value_num[rows], response$label_clean[rows])
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+  variables$has_nonresponse <- variables$name %in%
+    c(
+      values$name[values$value_type == "nonresponse"],
+      names(unlabelled_reserved(year))
+    )
+  variables$label_source <- dplyr::case_when(
+    variables$name %in% spss_only_labels(year)$name ~ "workbook_and_spss",
+    variables$name %in% values$name ~ "workbook",
+    .default = "none"
+  )
   variables
+}
+
+# How a column codes its answers, read from the label text rather than the
+# codes, because yes/no is 0/1 on most columns but 1/2 on a few. A column
+# with fewer than two labelled answers, such as AGE with only its top code,
+# holds plain values.
+value_scheme <- function(codes, labels) {
+  key <- paste(codes, tolower(labels), sep = "=")
+  if (setequal(key, c("0=no", "1=yes"))) {
+    return("yes_no_01")
+  }
+  if (
+    all(c("1=yes", "2=no") %in% key) &&
+      all(key %in% c("1=yes", "2=no", "77=unsure"))
+  ) {
+    return("yes_no_12")
+  }
+  if (length(key) >= 2L) "categorical" else "unlabelled"
 }
 
 #' @importFrom rlang .data .env
