@@ -12,5 +12,7 @@ reference:
       - tracker_lookup
       - tracker_reserved_to_na
       - tracker_as_factor
+      - tracker_check_all
+      - tracker_recode_check_all
       - tracker_clear_cache
       - estimate_tracker
