@@ -40,6 +40,7 @@ number (\`NA\` if the code is not numeric); \`value_type\`,
 \`"nonresponse"\` for codes \[get_tracker()\] turns into \`NA\` by
 default and \`"response"\` otherwise; and \`label_clean\`, the label
 without NORC's code prefix, as \[get_tracker()\] returns it. Columns
-without value labels, such as day and trip counts, have no rows. In 2025
-the workbook omits the nonresponse code of six columns that the SPSS
-file labels.
+without value labels, such as day and trip counts, have no rows. So
+\`OBSERVE_TRIPS\` has none, although \[get_tracker()\] turns its
+unlabeled \`999\` into \`NA\`. In 2025 the workbook omits the
+nonresponse code of six columns that the SPSS file labels.

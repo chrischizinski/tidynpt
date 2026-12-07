@@ -2,6 +2,16 @@
 
 ## tidynpt 0.0.0.9000
 
+- [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
+  and
+  [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
+  now turn `999` in `OBSERVE_TRIPS` into `NA` by default. NORC stores it
+  without a label, but every other value is at most 365, and keeping it
+  more than doubles the weighted mean number of trips (30.2 instead of
+  12.8 in 2025). Use `reserved = "keep"` to keep it.
+  [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
+  gains `year`.
+
 - New
   [`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md)
   sets the options of check-all questions to `NA` for respondents who
