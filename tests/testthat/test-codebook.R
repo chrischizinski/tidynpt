@@ -35,7 +35,15 @@ test_that("the variable table keeps NORC's names, labels, and positions", {
   # Package-derived columns follow NORC's, so existing code keeps working.
   expect_named(
     variables,
-    c("name", "label", "position", "label_short", "section", "family")
+    c(
+      "name",
+      "label",
+      "position",
+      "label_short",
+      "section",
+      "family",
+      "name_readable"
+    )
   )
 })
 
@@ -100,6 +108,17 @@ test_that("derived columns place each variable in its question and section", {
   expect_identical(
     variables$family,
     c("AFHYEAR", "AFHYEAR", NA, "W_BARRIER", "W_BARRIER", NA)
+  )
+  expect_identical(
+    variables$name_readable,
+    c(
+      "afh_2022",
+      "afh_prior_years_refused",
+      "fish_first_2025",
+      "ww_barrier_distance",
+      "ww_barrier_where",
+      "fish_fresh_trips"
+    )
   )
 })
 
@@ -216,7 +235,15 @@ test_that("lookup searches names and question text without reading the data", {
   expect_identical(tracker_lookup("^afwa", path = path)$name, "AFWA_REGION")
   expect_named(
     tracker_lookup("fish", path = path),
-    c("name", "label", "position", "label_short", "section", "family")
+    c(
+      "name",
+      "label",
+      "position",
+      "label_short",
+      "section",
+      "family",
+      "name_readable"
+    )
   )
 
   # Response labels are searched only on request.
@@ -256,4 +283,58 @@ test_that("sections and families fit the 2025 file", {
   expect_identical(nrow(families), 45L)
   expect_true(all(families$sections == 1L))
   expect_identical(sum(!is.na(variables$label_short)), 176L)
+
+  # Every column has its own readable name, and the names are usable as is.
+  expect_false(anyNA(variables$name_readable))
+  expect_identical(anyDuplicated(variables$name_readable), 0L)
+  expect_identical(
+    variables$name_readable,
+    make.names(variables$name_readable)
+  )
+  expect_true(all(grepl("^[a-z][a-z0-9_]*$", variables$name_readable)))
+})
+
+# The readable names are written by hand, so a slip could pair a name with
+# the wrong column. These rules follow from NORC's own naming and catch
+# shifted or misplaced names.
+test_that("readable names agree with the structure of NORC's names", {
+  readable <- readable_names(2025)
+  source <- names(readable)
+  expect_identical(length(readable), 497L)
+  expect_identical(anyDuplicated(unname(readable)), 0L)
+
+  expect_identical(grepl("_REF$", source), grepl("refused$", readable))
+  expect_identical(grepl("_DK$", source), grepl("unsure$", readable))
+  years <- grepl("YEAR2[1-4]$", source)
+  expect_identical(
+    unname(sub(".*_", "", readable[years])),
+    sub(".*YEAR", "20", source[years])
+  )
+  expect_identical(
+    grepl("^(W|F|H|TS)_BARRIER", source),
+    grepl("_barrier_", readable)
+  )
+  expect_identical(
+    grepl("^(W|F|H|TS)_MOTIVATE", source),
+    grepl("_motive_", readable)
+  )
+  expect_identical(grepl("^ID_", source), grepl("^identity_", readable))
+  expect_identical(grepl("^INT_", source), grepl("^interest_", readable))
+  prefixes <- c(
+    W = "ww_",
+    F = "fish_",
+    FW = "fish_fresh",
+    SW = "fish_salt",
+    H = "hunt_",
+    TS = "target_",
+    B = "bird_home",
+    BAFH = "bird_afh"
+  )
+  stem <- sub("_.*", "", source)
+  prefixed <- grepl("_", source) & stem %in% names(prefixes)
+  expect_true(all(startsWith(readable[prefixed], prefixes[stem[prefixed]])))
+  expect_identical(
+    unname(readable[c("PERSONID", "PERWGT", "USFISH", "FISHFIRST25")]),
+    c("person_id", "weight", "fish_2025", "fish_first_2025")
+  )
 })

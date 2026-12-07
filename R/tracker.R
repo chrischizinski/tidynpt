@@ -20,10 +20,13 @@
 #'   [tracker_as_factor()] describes.
 #' @param names How to return column names. `"source"`, the default, keeps
 #'   NORC's names, such as `PERSONID` and `USFISH`. `"lower"` returns them in
-#'   lower case, such as `personid` and `usfish`. Write `variables` in the
-#'   case you request. [tracker_codebook()] and [tracker_lookup()] report
-#'   NORC's names, and [estimate_tracker()] accepts either case.
-#' @return A tibble with the source file's rows and column names, in the case
+#'   lower case, such as `personid` and `usfish`. `"readable"` returns names
+#'   written from NORC's question text, such as `person_id`, `fish_2025`,
+#'   and `fish_barrier_low_fish`. The `name_readable` column of
+#'   [tracker_codebook()] lists them. Write `variables` with the names you
+#'   request. [estimate_tracker()] and [tracker_recode_check_all()] accept
+#'   any of the three.
+#' @return A tibble with the source file's rows and column names, named as
 #'   set by `names`. Variable
 #'   labels are retained when present. CSV column types are inferred across
 #'   all rows, and CSV columns hold NORC's label text as stored.
@@ -55,7 +58,7 @@ get_tracker <- function(
   member = NULL,
   reserved = c("na", "keep"),
   values = c("labelled", "codes", "labels"),
-  names = c("source", "lower")
+  names = c("source", "lower", "readable")
 ) {
   reserved <- rlang::arg_match(reserved)
   values <- rlang::arg_match(values)
@@ -108,10 +111,22 @@ get_tracker <- function(
     ))
   )
 
-  if (names == "lower") {
-    data <- lower_names(data)
+  if (names != "source") {
+    rename <- switch(
+      names,
+      lower = tolower,
+      readable = readable_renamer(release$year)
+    )
+    unnamed <- names(data)[rename(names(data)) == names(data)]
+    if (names == "readable" && length(unnamed) > 0L) {
+      cli::cli_warn(c(
+        "Some columns have no readable name and keep NORC's name.",
+        "i" = "Columns: {.field {unnamed}}."
+      ))
+    }
+    data <- rename_columns(data, rename, names)
     if (!is.null(codebook)) {
-      codebook$name <- tolower(codebook$name)
+      codebook$name <- rename(codebook$name)
     }
   }
 
@@ -136,21 +151,33 @@ get_tracker <- function(
   data
 }
 
-lower_names <- function(data, call = rlang::caller_env()) {
-  lowered <- tolower(names(data))
-  clashes <- unique(lowered[duplicated(lowered)])
+rename_columns <- function(data, rename, names, call = rlang::caller_env()) {
+  renamed <- rename(names(data))
+  clashes <- unique(renamed[duplicated(renamed)])
   if (length(clashes) > 0L) {
+    style <- if (names == "lower") "Lower-case" else "Readable"
     cli::cli_abort(
       c(
-        "Lower-case column names would not be unique.",
+        "{style} column names would not be unique.",
         "x" = "Clashing names: {.field {clashes}}.",
         "i" = "Use {.code names = \"source\"} for this file."
       ),
       call = call
     )
   }
-  names(data) <- lowered
+  names(data) <- renamed
   data
+}
+
+# Columns without a readable name, such as a user's own columns, keep
+# NORC's name.
+readable_renamer <- function(year) {
+  readable <- readable_names(year)
+  function(source) {
+    found <- source %in% names(readable)
+    source[found] <- unname(readable[source[found]])
+    source
+  }
 }
 
 release_codebook <- function(release, archive) {

@@ -35,3 +35,12 @@
       x Missing columns: PERWGT.
       i Include these columns when importing with `get_tracker()`.
 
+# readable names from get_tracker() give the same estimates
+
+    Code
+      estimate_tracker(dplyr::mutate(readable, PERWGT = 1))
+    Condition
+      Error in `estimate_tracker()`:
+      ! The data has both PERWGT and weight.
+      i Keep one of them so the estimate uses a known column.
+

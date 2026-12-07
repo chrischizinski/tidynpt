@@ -61,8 +61,8 @@ tracker_check_all <- function(year = NULL) {
 #' Run this before [tracker_as_factor()] or summaries of option columns.
 #' Families are listed by [tracker_check_all()].
 #'
-#' @param data A tibble from [get_tracker()], with NORC's or lower-case
-#'   column names and values as labelled codes, plain codes, factors, or
+#' @param data A tibble from [get_tracker()], with NORC's, lower-case, or
+#'   readable column names and values as labelled codes, plain codes, factors, or
 #'   NORC's CSV text. Only families whose refusal column is present are
 #'   changed.
 #' @param unsure How to treat an "Unsure" answer. `"na"`, the default,
@@ -89,7 +89,7 @@ tracker_recode_check_all <- function(
 
   for (family in unique(families$family)) {
     rows <- families[families$family == family, ]
-    columns <- tracker_columns(data, c(rows$refused[[1]], rows$item))
+    columns <- tracker_columns(data, c(rows$refused[[1]], rows$item), year)
     refused_column <- columns[[1]]
     items <- columns[-1]
     present <- !is.na(items)

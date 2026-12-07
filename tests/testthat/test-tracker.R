@@ -134,6 +134,10 @@ test_that("unlabelled 999 trips become NA, but only in OBSERVE_TRIPS", {
     get_tracker(path = csv, names = "lower")$observe_trips,
     c(3, NA, 365)
   )
+  expect_identical(
+    get_tracker(path = csv, names = "readable")$afh_trips,
+    c(3, NA, 365)
+  )
 
   kept <- get_tracker(path = csv, reserved = "keep")
   expect_identical(kept$OBSERVE_TRIPS, c(3, 999, 365))
@@ -159,6 +163,37 @@ test_that("lower-case names change only the names, and selection uses them", {
   expect_identical(unname(as.list(lower)), unname(as.list(source)))
   # Source names stay the default, so existing code keeps working.
   expect_named(get_tracker(path = path), names(nonresponse_fixture()))
+})
+
+test_that("readable names change only the names, and selection uses them", {
+  path <- withr::local_tempfile(fileext = ".sav")
+  haven::write_sav(nonresponse_fixture(), path)
+  source <- get_tracker(path = path)
+  readable <- get_tracker(path = path, names = "readable")
+
+  expect_named(
+    readable,
+    c("fish_2025", "age", "fish_sonar", "fish_fresh_trips")
+  )
+  expect_identical(unname(as.list(readable)), unname(as.list(source)))
+  expect_named(
+    get_tracker(path = path, variables = c(age, fish_2025), names = "readable"),
+    c("age", "fish_2025")
+  )
+})
+
+test_that("columns without a readable name keep NORC's name and are reported", {
+  csv <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(tibble::tibble(USFISH = 1, MY_FLAG = 2), csv)
+  expect_snapshot(data <- get_tracker(path = csv, names = "readable"))
+  expect_named(data, c("fish_2025", "MY_FLAG"))
+
+  # A user's column can't silently take over a readable name.
+  readr::write_csv(tibble::tibble(USFISH = 1, fish_2025 = 2), csv)
+  expect_snapshot(
+    suppressWarnings(get_tracker(path = csv, names = "readable")),
+    error = TRUE
+  )
 })
 
 test_that("lower-case names refuse to merge columns that differ by case", {

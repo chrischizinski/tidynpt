@@ -95,6 +95,17 @@ test_that("the recode works for every way get_tracker() returns values", {
     c("1 - Yes", "0 - No", NA)
   )
   expect_identical(tracker_recode_check_all(lower)$motorboat, c(1, 0, NA))
+  readable <- dplyr::rename(
+    data,
+    boat_motor_2025 = MOTORBOAT,
+    boat_nonmotor_2025 = NONMOTORBOAT,
+    boat_none_2025 = NOBOAT,
+    boat_2025_refused = BOAT_REF
+  )
+  expect_identical(
+    tracker_recode_check_all(readable)$boat_motor_2025,
+    c(1, 0, NA)
+  )
 })
 
 test_that("options without their refusal column are kept and reported", {

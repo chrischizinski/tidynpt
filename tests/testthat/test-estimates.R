@@ -155,3 +155,35 @@ test_that("lower-case names from get_tracker() give the same estimates", {
     error = TRUE
   )
 })
+
+test_that("readable names from get_tracker() give the same estimates", {
+  data <- tibble::tibble(
+    PERSONID = letters[1:5],
+    AGE = c(999, 6, 16, 25, 90),
+    PERWGT = c(2, 3, 5, 7, 11),
+    USFISH = c(1, 0, 1, 99, 0),
+    FISHFIRST25 = c(1, NA, 0, NA, NA)
+  )
+  readable <- dplyr::rename(
+    data,
+    person_id = PERSONID,
+    age = AGE,
+    weight = PERWGT,
+    fish_2025 = USFISH,
+    fish_first_2025 = FISHFIRST25
+  )
+  for (min_age in c(6L, 16L)) {
+    expect_identical(
+      estimate_tracker(readable, min_age = min_age),
+      estimate_tracker(data, min_age = min_age)
+    )
+  }
+  expect_identical(
+    estimate_tracker(readable, "first_time"),
+    estimate_tracker(data, "first_time")
+  )
+  expect_snapshot(
+    estimate_tracker(dplyr::mutate(readable, PERWGT = 1)),
+    error = TRUE
+  )
+})
