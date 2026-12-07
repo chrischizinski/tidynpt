@@ -2,6 +2,14 @@
 
 ## tidynpt 0.0.0.9000
 
+- [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
+  variables gain `label_short` (the bracketed tag that starts some
+  labels), `section` (the questionnaire section, from the file’s order),
+  and `family` (the check-all question or numbered battery a column
+  belongs to). These are inferred by the package, not published by NORC.
+  [`tracker_lookup()`](https://chrischizinski.com/tidynpt/reference/tracker_lookup.md)
+  returns them too.
+
 - [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
   and
   [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
