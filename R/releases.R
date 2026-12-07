@@ -61,6 +61,27 @@ unlabelled_reserved <- function(year) {
   switch(as.character(year), "2025" = list(OBSERVE_TRIPS = 999), list())
 }
 
+# Codes the SPSS file labels but the codebook workbook leaves out. In 2025,
+# six 0/1 columns label 99 as nonresponse only in the SPSS file, so
+# get_tracker() turns 99 into NA there while the workbook shows no 99. No
+# row holds 99 in these columns.
+spss_only_labels <- function(year) {
+  labels <- switch(
+    as.character(year),
+    "2025" = tibble::tibble(
+      name = c("W_LOC_DK", "BGHUNT", "SMHUNT", "MBHUNT", "OAHUNT", "H_LOC_DK"),
+      value = "99",
+      value_label = "99 - DON'T KNOW/SKIPPED/REFUSED"
+    )
+  )
+  labels %||%
+    tibble::tibble(
+      name = character(),
+      value = character(),
+      value_label = character()
+    )
+}
+
 unlabelled_to_na <- function(data, year, call = rlang::caller_env()) {
   codes <- unlabelled_reserved(year)
   for (name in names(codes)) {
