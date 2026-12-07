@@ -73,6 +73,15 @@ column names, such as `usfish`;
 [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
 accepts either case.
 
+Check-all questions, such as which fish species someone fished for,
+store one yes/no column per option. NORC codes every option `0` when a
+respondent refused the question or answered “Unsure”, so those answers
+count as “chose none”.
+[`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md)
+sets those options to `NA`, and
+[`tracker_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_check_all.md)
+lists the question families.
+
 ``` r
 
 people |>

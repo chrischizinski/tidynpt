@@ -2,6 +2,17 @@
 
 ## tidynpt 0.0.0.9000
 
+- New
+  [`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md)
+  sets the options of check-all questions to `NA` for respondents who
+  refused the question or, by default, answered “Unsure”. NORC codes
+  those options `0`, so such respondents otherwise count as choosing
+  none of them. Rows that also choose an option are kept and reported.
+  New
+  [`tracker_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_check_all.md)
+  lists the 36 check-all families in 2025, which the package infers from
+  the file layout because NORC publishes no list.
+
 - [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md)
   gains `names = "lower"` to return lower-case column names, such as
   `usfish`. `variables` is written in the same case.
