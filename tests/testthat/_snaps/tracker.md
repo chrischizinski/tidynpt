@@ -1,3 +1,22 @@
+# columns without a readable name keep NORC's name and are reported
+
+    Code
+      data <- get_tracker(path = csv, names = "readable")
+    Condition
+      Warning:
+      Some columns have no readable name and keep NORC's name.
+      i Columns: MY_FLAG.
+
+---
+
+    Code
+      suppressWarnings(get_tracker(path = csv, names = "readable"))
+    Condition
+      Error in `get_tracker()`:
+      ! Readable column names would not be unique.
+      x Clashing names: fish_2025.
+      i Use `names = "source"` for this file.
+
 # lower-case names refuse to merge columns that differ by case
 
     Code

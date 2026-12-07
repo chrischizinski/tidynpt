@@ -14,8 +14,8 @@ estimate_tracker(
 \arguments{
 \item{data}{A tibble of person records from [get_tracker()], optionally
 grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
-and relevant fishing response columns, named as NORC names them or in
-lower case, as from `get_tracker(names = "lower")`. Use SPSS, Stata, or SAS data for
+and relevant fishing response columns, named as NORC names them, in
+lower case, or with readable names, as from `get_tracker(names = )`. Use SPSS, Stata, or SAS data for
 estimation. NORC's CSV contains response labels as strings.}
 
 \item{measure}{A fishing measure. Use `"fished"` for participation in the

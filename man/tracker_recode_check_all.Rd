@@ -7,8 +7,8 @@
 tracker_recode_check_all(data, unsure = c("na", "keep"), year = NULL)
 }
 \arguments{
-\item{data}{A tibble from [get_tracker()], with NORC's or lower-case
-column names and values as labelled codes, plain codes, factors, or
+\item{data}{A tibble from [get_tracker()], with NORC's, lower-case, or
+readable column names and values as labelled codes, plain codes, factors, or
 NORC's CSV text. Only families whose refusal column is present are
 changed.}
 

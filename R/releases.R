@@ -64,7 +64,7 @@ unlabelled_reserved <- function(year) {
 unlabelled_to_na <- function(data, year, call = rlang::caller_env()) {
   codes <- unlabelled_reserved(year)
   for (name in names(codes)) {
-    column <- tracker_columns(data, name, call = call)
+    column <- tracker_columns(data, name, year, call = call)
     if (!is.na(column)) {
       x <- data[[column]]
       x[unclass(x) %in% codes[[name]]] <- NA
@@ -96,4 +96,20 @@ tracker_sections <- function(year) {
       first = c(1L, 10L, 24L, 84L, 163L, 285L, 403L, 481L, 489L)
     )
   )
+}
+
+# Readable column names, written by hand from NORC's labels and kept in
+# inst/extdata/readable_names_<year>.csv. Returns a character vector of
+# readable names named by NORC's names, or an empty one.
+readable_names <- function(year) {
+  path <- system.file(
+    "extdata",
+    paste0("readable_names_", year, ".csv"),
+    package = "tidynpt"
+  )
+  if (!nzchar(path)) {
+    return(character())
+  }
+  map <- readr::read_csv(path, col_types = "cc")
+  rlang::set_names(map$readable, map$variable)
 }

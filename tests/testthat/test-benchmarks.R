@@ -35,6 +35,20 @@ test_that("estimates reproduce NORC's published 2025 fishing totals", {
     names = "lower"
   )
   expect_identical(round(estimate_tracker(lower)$estimate, -3), 50392000)
+
+  # Every column in the file has a readable name, so none is left unnamed.
+  readable <- expect_no_warning(get_tracker(
+    path = local_archive(),
+    names = "readable"
+  ))
+  expect_identical(
+    round(estimate_tracker(readable)$estimate, -3),
+    50392000
+  )
+  expect_identical(
+    names(attr(readable$education, "labels"))[[4]],
+    "Vocational or technical school or some college credit, but no degree"
+  )
   # Workbook label completion must still find the lower-case columns.
   expect_identical(
     names(attr(lower$school, "labels"))[[4]],

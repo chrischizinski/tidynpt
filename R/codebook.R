@@ -7,7 +7,7 @@
 #'
 #'   The variables table has one row per data column, with its name, NORC's
 #'   full question text as `label`, and its position in the data file. The
-#'   package adds three columns, inferred from the 2025 file rather than
+#'   package adds four columns, inferred from the 2025 file rather than
 #'   published by NORC:
 #'
 #'   * `label_short`, the bracketed tag that starts some labels, such as
@@ -24,6 +24,13 @@
 #'     several columns: a check-all family from [tracker_check_all()],
 #'     including its refusal column, or a numbered battery such as
 #'     `RACE1`-`RACE6` or `W_BARRIER1`-`W_BARRIER11`. `NA` otherwise.
+#'   * `name_readable`, the name `get_tracker(names = "readable")` returns,
+#'     written by hand from the question text. Activity prefixes are
+#'     `home_` (wildlife around the home), `afh_` (wildlife-watching trips
+#'     away from home), `ww_` (wildlife watching), `bird_`, `fish_`,
+#'     `hunt_`, `boat_`, `archery_`, and `target_` (target shooting). Year
+#'     columns end in the year, such as `fish_2022`, and check-all
+#'     companions end in `_none`, `_unsure`, or `_refused`.
 #'
 #'   The values table has one row per response code. `value` and
 #'   `value_label` are NORC's code and label as published, with the code as
@@ -116,6 +123,9 @@ describe_variables <- function(variables, year) {
     !variables$name %in% members$name
   variables$family <- members$family[match(variables$name, members$name)]
   variables$family[numbered] <- stem[numbered]
+
+  readable <- readable_names(year)
+  variables$name_readable <- unname(readable[variables$name])
   variables
 }
 

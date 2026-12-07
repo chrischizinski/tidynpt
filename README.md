@@ -62,7 +62,9 @@ default) keeps codes with labels attached, `"codes"` returns plain numbers,
 and `"labels"` returns factors. `tracker_as_factor()` converts selected
 columns after import, for example to group by region while keeping
 responses numeric. Set `names = "lower"` for lower-case column names, such
-as `usfish`; `estimate_tracker()` accepts either case.
+as `usfish`, or `names = "readable"` for names written from the question
+text, such as `fish_2025` and `fish_barrier_low_fish`. `estimate_tracker()`
+accepts any of them, and `tracker_codebook()` lists the readable names.
 
 Check-all questions, such as which fish species someone fished for, store
 one yes/no column per option. NORC codes every option `0` when a respondent

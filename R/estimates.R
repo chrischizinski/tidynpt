@@ -2,8 +2,8 @@
 #'
 #' @param data A tibble of person records from [get_tracker()], optionally
 #'   grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
-#'   and relevant fishing response columns, named as NORC names them or in
-#'   lower case, as from `get_tracker(names = "lower")`. Use SPSS, Stata, or SAS data for
+#'   and relevant fishing response columns, named as NORC names them, in
+#'   lower case, or with readable names, as from `get_tracker(names = )`. Use SPSS, Stata, or SAS data for
 #'   estimation. NORC's CSV contains response labels as strings.
 #' @param measure A fishing measure. Use `"fished"` for participation in the
 #'   release year or `"first_time"` for first-time participation in that year.
@@ -51,7 +51,11 @@ estimate_tracker <- function(
     fished = release$fished_variable,
     first_time = release$first_time_variable
   )
-  columns <- tracker_columns(data, c("PERSONID", "AGE", "PERWGT", response))
+  columns <- tracker_columns(
+    data,
+    c("PERSONID", "AGE", "PERWGT", response),
+    release$year
+  )
   missing <- names(columns)[is.na(columns)]
   if (length(missing) > 0L) {
     cli::cli_abort(c(
@@ -112,14 +116,17 @@ estimate_tracker <- function(
     )
 }
 
-# Finds each source column under NORC's name or the lower-case name that
-# get_tracker(names = "lower") returns. Returns NA for a missing column.
-tracker_columns <- function(data, source, call = rlang::caller_env()) {
+# Finds each source column under NORC's name, the lower-case name, or the
+# readable name that get_tracker(names = ...) returns. Returns NA for a
+# missing column.
+tracker_columns <- function(data, source, year, call = rlang::caller_env()) {
   force(call)
+  readable <- readable_names(tracker_release(year)$year)
   vapply(
     source,
     function(name) {
-      present <- intersect(c(name, tolower(name)), names(data))
+      spellings <- unique(c(name, tolower(name), readable[name]))
+      present <- intersect(spellings, names(data))
       if (length(present) > 1L) {
         cli::cli_abort(
           c(
