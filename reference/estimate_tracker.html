@@ -55,16 +55,16 @@
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A tibble of person records from [get_tracker()], optionally
-grouped with [dplyr::group_by()]. Keep the `PERSONID`, `AGE`, `PERWGT`,
+<dd><p>A tibble of person records from <code><a href="get_tracker.html">get_tracker()</a></code>, optionally
+grouped with <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">dplyr::group_by()</a></code>. Keep the <code>PERSONID</code>, <code>AGE</code>, <code>PERWGT</code>,
 and relevant fishing response columns, named as NORC names them, in
-lower case, or with readable names, as from `get_tracker(names = )`. Use SPSS, Stata, or SAS data for
+lower case, or with readable names, as from <code>get_tracker(names = )</code>. Use SPSS, Stata, or SAS data for
 estimation. NORC's CSV contains response labels as strings.</p></dd>
 
 
 <dt id="arg-measure">measure<a class="anchor" aria-label="anchor" href="#arg-measure"></a></dt>
-<dd><p>A fishing measure. Use `"fished"` for participation in the
-release year or `"first_time"` for first-time participation in that year.</p></dd>
+<dd><p>A fishing measure. Use <code>"fished"</code> for participation in the
+release year or <code>"first_time"</code> for first-time participation in that year.</p></dd>
 
 
 <dt id="arg-min-age">min_age<a class="anchor" aria-label="anchor" href="#arg-min-age"></a></dt>
@@ -74,30 +74,30 @@ exact age. The 16+ universe uses known ages.</p></dd>
 
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Participation year of `data`. It sets the source variables
-for `measure` and the `year` column of the result. Omit to use the
+<dd><p>Participation year of <code>data</code>. It sets the source variables
+for <code>measure</code> and the <code>year</code> column of the result. Omit to use the
 latest known release.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An ungrouped tibble with one row per group and a weighted count
-  of affirmative responses, plus the number of eligible sampled records
-  and affirmative responses. The point estimate uses NORC's case weight.</p>
-<p>`n_eff` is Kish's effective sample size for the eligible records,
-  `sum(PERWGT)^2 / sum(PERWGT^2)`. It equals `sample_n` when weights are
-  equal and falls further below it as weights become more variable. Use it
-  to flag groups too thin to support a reliable estimate. It is not a
-  standard error: it reflects weighting alone and ignores NORC's TrueNorth
-  calibration and the clustering of children within households. The
-  release supplies no replicate weights or design variables, so design-based
-  uncertainty cannot be calculated.</p>
-<p>`deff` is the design effect from weighting, `sample_n / n_eff`, which
-  equals `1 + CV^2` of the weights. A value of 2 means the weights cost
-  half the sample. It shares the limits of `n_eff`. The
-  [weighted analysis article](https://chrischizinski.com/tidynpt/articles/weighted-analysis.html)
-  shows how to compute standard errors with srvyr and why to read them
-  with care.</p>
+of affirmative responses, plus the number of eligible sampled records
+and affirmative responses. The point estimate uses NORC's case weight.</p>
+<p><code>n_eff</code> is Kish's effective sample size for the eligible records,
+<code>sum(PERWGT)^2 / sum(PERWGT^2)</code>. It equals <code>sample_n</code> when weights are
+equal and falls further below it as weights become more variable. Use it
+to flag groups too thin to support a reliable estimate. It is not a
+standard error: it reflects weighting alone and ignores NORC's TrueNorth
+calibration and the clustering of children within households. The
+release supplies no replicate weights or design variables, so design-based
+uncertainty cannot be calculated.</p>
+<p><code>deff</code> is the design effect from weighting, <code>sample_n / n_eff</code>, which
+equals <code>1 + CV^2</code> of the weights. A value of 2 means the weights cost
+half the sample. It shares the limits of <code>n_eff</code>. The
+<a href="https://chrischizinski.com/tidynpt/articles/weighted-analysis.html">weighted analysis article</a>
+shows how to compute standard errors with srvyr and why to read them
+with care.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

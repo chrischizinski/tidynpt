@@ -63,19 +63,19 @@ NORC's codebook. It reads only the codebook, not the data.</p>
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
 to use the cached archive or download it from NORC. A cached archive
-whose MD5 checksum differs from the release's `archive_md5` is
+whose MD5 checksum differs from the release's <code>archive_md5</code> is
 downloaded again, and a download that doesn't match is rejected.</p></dd>
 
 
 <dt id="arg-include-values">include_values<a class="anchor" aria-label="anchor" href="#arg-include-values"></a></dt>
-<dd><p>Also match response labels, such as `"Southeast"`.</p></dd>
+<dd><p>Also match response labels, such as <code>"Southeast"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble of matching rows from the variables table of
-  [tracker_codebook()]: `name`, `label`, `position`, `label_short`,
-  `section`, and `family`.</p>
+<code><a href="tracker_codebook.html">tracker_codebook()</a></code>: <code>name</code>, <code>label</code>, <code>position</code>, <code>label_short</code>,
+<code>section</code>, and <code>family</code>.</p>
     </div>
 
     <div class="section level2">

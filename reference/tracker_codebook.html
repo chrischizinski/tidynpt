@@ -56,77 +56,75 @@
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Path to a local ZIP, CSV, SPSS, Stata, or SAS data file. Omit
 to use the cached archive or download it from NORC. A cached archive
-whose MD5 checksum differs from the release's `archive_md5` is
+whose MD5 checksum differs from the release's <code>archive_md5</code> is
 downloaded again, and a download that doesn't match is rejected.</p></dd>
 
 
 <dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
-<dd><p>Return one row per source variable (`"variables"`) or per
-response code within a source variable (`"values"`).</p></dd>
+<dd><p>Return one row per source variable (<code>"variables"</code>) or per
+response code within a source variable (<code>"values"</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble.</p>
 <p>The variables table has one row per data column, with its name, NORC's
-  full question text as `label`, and its position in the data file. The
-  package adds seven columns, inferred from the 2025 file rather than
-  published by NORC:</p>
-<p>* `label_short`, the bracketed tag that starts some labels, such as
-    `"2024"`, `"REFUSED"`, or a barrier item's text. `NA` for labels
-    without one.
-  * `section`, the questionnaire section: `"sample"` (identifiers, mode,
-    weight, and geography), `"demographics"`, `"participation"` (whether
-    and when the person did each activity), `"wildlife_watching"`,
-    `"fishing"`, `"hunting"`, `"archery_shooting"`, `"identity"`, or
-    `"interest"`. Sections are runs of the data file, which follows the
-    questionnaire, so columns without a prefix, such as `FWTRIPS`, are
-    placed too.
-  * `family`, the question a column belongs to when one question spans
-    several columns: a check-all family from [tracker_check_all()],
-    including its refusal column, or a numbered battery such as
-    `RACE1`-`RACE6` or `W_BARRIER1`-`W_BARRIER11`. `NA` otherwise.
-  * `name_readable`, the name `get_tracker(names = "readable")` returns,
-    written by hand from the question text. Activity prefixes are
-    `home_` (wildlife around the home), `afh_` (wildlife-watching trips
-    away from home), `ww_` (wildlife watching), `bird_`, `fish_`,
-    `hunt_`, `boat_`, `archery_`, and `target_` (target shooting). Year
-    columns end in the year, such as `fish_2022`, and check-all
-    companions end in `_none`, `_unsure`, or `_refused`.
-  * `value_scheme`, how the column codes its answers, read from the value
-    labels: `"yes_no_01"` (0 = No, 1 = Yes), `"yes_no_12"` (1 = Yes,
-    2 = No, sometimes 77 = Unsure), `"categorical"` (other labelled
-    answers, such as `SEX` or `AGEGROUP`), or `"unlabelled"` (plain values,
-    such as weights, day counts, and `AGE`, which labels only its top code
-    `90`). Nonresponse codes are not counted.
-  * `has_nonresponse`, `TRUE` when [get_tracker()] can turn a code in the
-    column into `NA` by default. This includes the unlabelled `999` in
-    `OBSERVE_TRIPS`.
-  * `label_source`, where the column's value labels come from:
-    `"workbook"` (NORC's codebook workbook), `"workbook_and_spss"` (the
-    workbook plus a nonresponse code that only NORC's SPSS file labels),
-    or `"none"`.</p>
-<p>The values table has one row per response code. `value` and
-  `value_label` are NORC's code and label as published, with the code as
-  text. In 2025 the workbook omits the nonresponse code `99` of six 0/1
-  columns, such as `BGHUNT`, that the SPSS file labels. The table adds
-  those rows, with the SPSS file's label, and `label_source` marks the
-  columns. The package adds three columns: `value_num`, the code as a number
-  (`NA` if the code is not numeric); `value_type`; and `label_clean`, the label without NORC's code prefix, as
-  [get_tracker()] returns it. Columns without value labels, such as day
-  and trip counts, have no rows. So `OBSERVE_TRIPS` has none, although
-  [get_tracker()] turns its unlabeled `999` into `NA`.</p>
-<p>`value_type` is one of:</p>
-<p>* `"nonresponse"`, such as `99 - DON'T KNOW/SKIPPED/REFUSED`. These are
-    the only codes [get_tracker()] turns into `NA` by default.
-  * `"unsure"`, an answer option labelled "Unsure", such as `77` in
-    `F_SONAR`. It is a real answer and is kept.
-  * `"top_code"`, the only labelled value in a column of plain numbers,
-    whose label marks it as open-ended, such as `90` in `AGE` ("90 years
-    old or older"). It is kept, but it stands for that value or more.
-  * `"response"`, any other answer. This includes the top band of a set of
-    categories, such as `HINCOME`'s "$200,000 or more".</p>
-    </div>
+full question text as <code>label</code>, and its position in the data file. The
+package adds seven columns, inferred from the 2025 file rather than
+published by NORC:</p><ul><li><p><code>label_short</code>, the bracketed tag that starts some labels, such as
+<code>"2024"</code>, <code>"REFUSED"</code>, or a barrier item's text. <code>NA</code> for labels
+without one.</p></li>
+<li><p><code>section</code>, the questionnaire section: <code>"sample"</code> (identifiers, mode,
+weight, and geography), <code>"demographics"</code>, <code>"participation"</code> (whether
+and when the person did each activity), <code>"wildlife_watching"</code>,
+<code>"fishing"</code>, <code>"hunting"</code>, <code>"archery_shooting"</code>, <code>"identity"</code>, or
+<code>"interest"</code>. Sections are runs of the data file, which follows the
+questionnaire, so columns without a prefix, such as <code>FWTRIPS</code>, are
+placed too.</p></li>
+<li><p><code>family</code>, the question a column belongs to when one question spans
+several columns: a check-all family from <code><a href="tracker_check_all.html">tracker_check_all()</a></code>,
+including its refusal column, or a numbered battery such as
+<code>RACE1</code>-<code>RACE6</code> or <code>W_BARRIER1</code>-<code>W_BARRIER11</code>. <code>NA</code> otherwise.</p></li>
+<li><p><code>name_readable</code>, the name <code>get_tracker(names = "readable")</code> returns,
+written by hand from the question text. Activity prefixes are
+<code>home_</code> (wildlife around the home), <code>afh_</code> (wildlife-watching trips
+away from home), <code>ww_</code> (wildlife watching), <code>bird_</code>, <code>fish_</code>,
+<code>hunt_</code>, <code>boat_</code>, <code>archery_</code>, and <code>target_</code> (target shooting). Year
+columns end in the year, such as <code>fish_2022</code>, and check-all
+companions end in <code>_none</code>, <code>_unsure</code>, or <code>_refused</code>.</p></li>
+<li><p><code>value_scheme</code>, how the column codes its answers, read from the value
+labels: <code>"yes_no_01"</code> (0 = No, 1 = Yes), <code>"yes_no_12"</code> (1 = Yes,
+2 = No, sometimes 77 = Unsure), <code>"categorical"</code> (other labelled
+answers, such as <code>SEX</code> or <code>AGEGROUP</code>), or <code>"unlabelled"</code> (plain values,
+such as weights, day counts, and <code>AGE</code>, which labels only its top code
+<code>90</code>). Nonresponse codes are not counted.</p></li>
+<li><p><code>has_nonresponse</code>, <code>TRUE</code> when <code><a href="get_tracker.html">get_tracker()</a></code> can turn a code in the
+column into <code>NA</code> by default. This includes the unlabelled <code>999</code> in
+<code>OBSERVE_TRIPS</code>.</p></li>
+<li><p><code>label_source</code>, where the column's value labels come from:
+<code>"workbook"</code> (NORC's codebook workbook), <code>"workbook_and_spss"</code> (the
+workbook plus a nonresponse code that only NORC's SPSS file labels),
+or <code>"none"</code>.</p></li>
+</ul><p>The values table has one row per response code. <code>value</code> and
+<code>value_label</code> are NORC's code and label as published, with the code as
+text. In 2025 the workbook omits the nonresponse code <code>99</code> of six 0/1
+columns, such as <code>BGHUNT</code>, that the SPSS file labels. The table adds
+those rows, with the SPSS file's label, and <code>label_source</code> marks the
+columns. The package adds three columns: <code>value_num</code>, the code as a number
+(<code>NA</code> if the code is not numeric); <code>value_type</code>; and <code>label_clean</code>, the label without NORC's code prefix, as
+<code><a href="get_tracker.html">get_tracker()</a></code> returns it. Columns without value labels, such as day
+and trip counts, have no rows. So <code>OBSERVE_TRIPS</code> has none, although
+<code><a href="get_tracker.html">get_tracker()</a></code> turns its unlabeled <code>999</code> into <code>NA</code>.</p>
+<p><code>value_type</code> is one of:</p><ul><li><p><code>"nonresponse"</code>, such as <code>99 - DON'T KNOW/SKIPPED/REFUSED</code>. These are
+the only codes <code><a href="get_tracker.html">get_tracker()</a></code> turns into <code>NA</code> by default.</p></li>
+<li><p><code>"unsure"</code>, an answer option labelled "Unsure", such as <code>77</code> in
+<code>F_SONAR</code>. It is a real answer and is kept.</p></li>
+<li><p><code>"top_code"</code>, the only labelled value in a column of plain numbers,
+whose label marks it as open-ended, such as <code>90</code> in <code>AGE</code> ("90 years
+old or older"). It is kept, but it stands for that value or more.</p></li>
+<li><p><code>"response"</code>, any other answer. This includes the top band of a set of
+categories, such as <code>HINCOME</code>'s "$200,000 or more".</p></li>
+</ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

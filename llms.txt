@@ -162,11 +162,17 @@ Turn nonresponse codes into `NA`, labels into factors, and unanswered
 check-all questions into missing values.
 
 - [`tracker_reserved_to_na()`](https://chrischizinski.com/tidynpt/reference/tracker_reserved_to_na.md)
-  : Replace NORC's nonresponse codes with \`NA\`
+  :
+
+  Replace NORC's nonresponse codes with `NA`
+
 - [`tracker_as_factor()`](https://chrischizinski.com/tidynpt/reference/tracker_as_factor.md)
   : Convert labelled tracker columns to factors
+
 - [`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md)
-  : Set unanswered check-all options to \`NA\`
+  :
+
+  Set unanswered check-all options to `NA`
 
 ## Estimate participation
 
