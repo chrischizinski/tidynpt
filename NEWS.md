@@ -1,5 +1,11 @@
 # tidynpt 0.0.0.9000
 
+* `get_tracker()` and `tracker_reserved_to_na()` now turn `999` in
+  `OBSERVE_TRIPS` into `NA` by default. NORC stores it without a label, but
+  every other value is at most 365, and keeping it more than doubles the
+  weighted mean number of trips (30.2 instead of 12.8 in 2025). Use
+  `reserved = "keep"` to keep it. `tracker_reserved_to_na()` gains `year`.
+
 * `get_tracker()` gains `names = "lower"` to return lower-case column names,
   such as `usfish`. `variables` is written in the same case.
   `estimate_tracker()` accepts either case. The default, `"source"`, keeps
