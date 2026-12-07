@@ -354,6 +354,20 @@ test_that("variables say how they code answers and which codes become NA", {
   expect_identical(bghunt$value, c("0", "1", "99"))
   expect_identical(bghunt$value_type, c("response", "response", "nonresponse"))
   expect_identical(nrow(values), 14L)
+
+  # Only nonresponse becomes NA. "Unsure" is a real answer, and AGE's 90
+  # stands for 90 or older, so analyses of age need to know it is capped.
+  expect_identical(
+    values$value_type[values$name %in% c("F_SONAR", "AGE")],
+    c(
+      "response",
+      "response",
+      "unsure",
+      "nonresponse",
+      "top_code",
+      "nonresponse"
+    )
+  )
 })
 
 test_that("lookup searches names and question text without reading the data", {
@@ -480,6 +494,19 @@ test_that("value fields match the 2025 SPSS file that get_tracker() reads", {
       variables$name %in% names(unlabelled_reserved(2025))
   )
   expect_identical(sum(variables$has_nonresponse), 160L)
+
+  # The top band of a set of categories, such as HINCOME's "$200,000 or
+  # more", is an ordinary answer; only AGE's 90 caps a column of numbers.
+  special <- values[values$value_type %in% c("unsure", "top_code"), ]
+  expect_identical(
+    paste(special$name, special$value, special$value_type),
+    c(
+      "AGE 90 top_code",
+      "F_SONAR 77 unsure",
+      "TS_TIMERANGE 77 unsure",
+      "TS_CLOSEST 77 unsure"
+    )
+  )
 })
 
 # The readable names are written by hand, so a slip could pair a name with
