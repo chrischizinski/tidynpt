@@ -2,6 +2,12 @@
 
 ## tidynpt 0.0.0.9000
 
+- [`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md)
+  also sets `RACE1`-`RACE6` to `NA` where NORC’s `RACE` flag is `0`,
+  meaning no race was chosen. In 2025 that is 37 rows, mostly children,
+  which `SCRACE` already codes as nonresponse. Before, they counted as
+  “not” every race.
+
 - `tracker_codebook(table = "values")` marks two more kinds of code in
   `value_type`: `"unsure"` for “Unsure” answers (`77` in `F_SONAR`,
   `TS_TIMERANGE`, and `TS_CLOSEST`) and `"top_code"` for `AGE`’s `90`,
