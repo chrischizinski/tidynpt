@@ -138,6 +138,41 @@ test_that("check-all families are listed per release", {
   expect_snapshot(tracker_check_all(year = 2019), error = TRUE)
 })
 
+test_that("race options become NA where NORC flags no race chosen", {
+  data <- tibble::tibble(
+    RACE = c(1, 1, 0),
+    RACE1 = c(1, 0, 0),
+    RACE2 = c(0, 1, 0),
+    RACE3 = 0,
+    RACE4 = 0,
+    RACE5 = 0,
+    RACE6 = 0
+  )
+  recoded <- expect_no_warning(tracker_recode_check_all(data))
+
+  # A respondent with no race recorded is not "not white": without the
+  # recode, the white share would count them as 0 and read 1/3, not 1/2.
+  expect_identical(recoded$RACE1, c(1, 0, NA))
+  expect_equal(mean(recoded$RACE1, na.rm = TRUE), 1 / 2)
+  expect_identical(recoded$RACE6, c(0, 0, NA))
+  # RACE stays as the record of who gave no race.
+  expect_identical(recoded$RACE, data$RACE)
+  expect_identical(recoded[1:2, ], data[1:2, ])
+
+  # Readable names work too.
+  readable <- data
+  names(readable) <- unname(readable_names(2025)[names(data)])
+  expect_identical(
+    tracker_recode_check_all(readable)[[names(readable)[[2]]]],
+    c(1, 0, NA)
+  )
+
+  # Without RACE the rows can't be told apart, so nothing changes and the
+  # warning names the column to import.
+  expect_snapshot(kept <- tracker_recode_check_all(data[-1]))
+  expect_identical(kept, data[-1])
+})
+
 # The family table is inferred from the file layout, so check it against the
 # data: a family is real only if its refusers chose nothing in it.
 test_that("each family's unanswered rows chose no option in the 2025 data", {
@@ -180,4 +215,12 @@ test_that("each family's unanswered rows chose no option in the 2025 data", {
   expect_identical(newly_na("W_FEDLAND"), 435L)
   expect_identical(newly_na("H_FEDLAND"), 297L)
   expect_identical(newly_na("TS_PUBOUTDOOR"), 0L)
+
+  # The race recode follows NORC's RACE flag. Those rows are exactly the
+  # ones whose single-race question SCRACE is nonresponse, so the multi-race
+  # and single-race columns now agree on who answered.
+  race_na <- is.na(recoded$RACE1)
+  expect_identical(sum(race_na), 37L)
+  expect_identical(race_na, is.na(data$SCRACE))
+  expect_true(all(is.na(recoded[race_na, paste0("RACE", 1:6)])))
 })

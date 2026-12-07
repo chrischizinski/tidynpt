@@ -58,13 +58,19 @@ tracker_check_all <- function(year = NULL) {
 #' because the choice is an answer. In 2025 this happens on 13 rows of the
 #' `BOAT` family, and a warning reports such rows.
 #'
+#' The race question has no refusal column. NORC's `RACE` column instead
+#' records whether any of `RACE1`-`RACE6` was chosen, and where it is `0`
+#' those six options are set to `NA`. In 2025 that is 37 rows, 28 of them
+#' children aged 6 to 17 and the rest of unknown age; `SCRACE` already
+#' codes them as nonresponse.
+#'
 #' Run this before [tracker_as_factor()] or summaries of option columns.
 #' Families are listed by [tracker_check_all()].
 #'
 #' @param data A tibble from [get_tracker()], with NORC's, lower-case, or
 #'   readable column names and values as labelled codes, plain codes, factors, or
-#'   NORC's CSV text. Only families whose refusal column is present are
-#'   changed.
+#'   NORC's CSV text. Only families whose refusal column, or `RACE` for the
+#'   race options, is present are changed.
 #' @param unsure How to treat an "Unsure" answer. `"na"`, the default,
 #'   sets the family's options to `NA`, as for a refusal. `"keep"` leaves
 #'   them as coded.
@@ -111,20 +117,38 @@ tracker_recode_check_all <- function(
         missing <- c(missing, rows$item[markers & !present])
       }
     }
-    options <- items[present & !markers]
-    chose <- Reduce(`|`, lapply(data[options], is_yes), FALSE)
-    conflict <- unanswered & chose
-    if (any(conflict)) {
-      n <- sum(conflict)
-      conflicts <- c(
-        conflicts,
-        paste0(family, " (", n, if (n == 1L) " row)" else " rows)")
-      )
+    recoded <- recode_unanswered(
+      data,
+      family,
+      unanswered,
+      items[present & !markers]
+    )
+    data <- recoded$data
+    conflicts <- c(conflicts, recoded$conflict)
+  }
+
+  # Questions whose answered flag is a column of its own, such as RACE,
+  # which is 1 when any of RACE1-RACE6 was chosen.
+  flags <- answered_flags(tracker_release(year)$year)
+  for (family in names(flags)) {
+    columns <- tracker_columns(data, c(family, flags[[family]]), year)
+    items <- columns[-1]
+    if (all(is.na(items))) {
+      next
     }
-    recode <- unanswered & !conflict
-    for (option in options) {
-      data[[option]][recode] <- NA
+    if (is.na(columns[[1]])) {
+      missing <- c(missing, family)
+      next
     }
+    flag <- data[[columns[[1]]]]
+    recoded <- recode_unanswered(
+      data,
+      family,
+      !is.na(flag) & !is_yes(flag),
+      items[!is.na(items)]
+    )
+    data <- recoded$data
+    conflicts <- c(conflicts, recoded$conflict)
   }
 
   if (length(conflicts) > 0L) {
@@ -141,6 +165,36 @@ tracker_recode_check_all <- function(
     ))
   }
   data
+}
+
+# Sets a family's options to NA on unanswered rows, except rows that also
+# chose an option, which are reported as a conflict.
+recode_unanswered <- function(data, family, unanswered, options) {
+  chose <- Reduce(`|`, lapply(data[options], is_yes), FALSE)
+  conflict <- unanswered & chose
+  recode <- unanswered & !conflict
+  for (option in options) {
+    data[[option]][recode] <- NA
+  }
+  n <- sum(conflict)
+  list(
+    data = data,
+    conflict = if (n > 0L) {
+      paste0(family, " (", n, if (n == 1L) " row)" else " rows)")
+    }
+  )
+}
+
+# Check-all questions without a refusal column, whose options NORC
+# summarises in a yes/no column: 0 means no option was chosen. In 2025,
+# RACE is 0 on exactly the 37 rows where every RACE1-RACE6 is 0, and
+# SCRACE codes those rows as nonresponse.
+answered_flags <- function(year) {
+  switch(
+    as.character(year),
+    "2025" = list(RACE = paste0("RACE", 1:6)),
+    list()
+  )
 }
 
 # TRUE where a yes/no column is yes, whether it holds codes, labelled

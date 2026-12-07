@@ -45,3 +45,13 @@
       ! `year` must be a single supported participation year.
       i Available years: 2025.
 
+# race options become NA where NORC flags no race chosen
+
+    Code
+      kept <- tracker_recode_check_all(data[-1])
+    Condition
+      Warning:
+      Some unanswered check-all options were kept as coded.
+      x Missing columns: RACE.
+      i Include these columns when importing with `get_tracker()`.
+
