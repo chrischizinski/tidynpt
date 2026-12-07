@@ -67,12 +67,23 @@ text. In 2025 the workbook omits the nonresponse code \code{99} of six 0/1
 columns, such as \code{BGHUNT}, that the SPSS file labels. The table adds
 those rows, with the SPSS file's label, and \code{label_source} marks the
 columns. The package adds three columns: \code{value_num}, the code as a number
-(\code{NA} if the code is not numeric); \code{value_type}, \code{"nonresponse"} for
-codes \code{\link[=get_tracker]{get_tracker()}} turns into \code{NA} by default and \code{"response"}
-otherwise; and \code{label_clean}, the label without NORC's code prefix, as
+(\code{NA} if the code is not numeric); \code{value_type}; and \code{label_clean}, the label without NORC's code prefix, as
 \code{\link[=get_tracker]{get_tracker()}} returns it. Columns without value labels, such as day
 and trip counts, have no rows. So \code{OBSERVE_TRIPS} has none, although
 \code{\link[=get_tracker]{get_tracker()}} turns its unlabeled \code{999} into \code{NA}.
+
+\code{value_type} is one of:
+\itemize{
+\item \code{"nonresponse"}, such as \verb{99 - DON'T KNOW/SKIPPED/REFUSED}. These are
+the only codes \code{\link[=get_tracker]{get_tracker()}} turns into \code{NA} by default.
+\item \code{"unsure"}, an answer option labelled "Unsure", such as \code{77} in
+\code{F_SONAR}. It is a real answer and is kept.
+\item \code{"top_code"}, the only labelled value in a column of plain numbers,
+whose label marks it as open-ended, such as \code{90} in \code{AGE} ("90 years
+old or older"). It is kept, but it stands for that value or more.
+\item \code{"response"}, any other answer. This includes the top band of a set of
+categories, such as \code{HINCOME}'s "$200,000 or more".
+}
 }
 \description{
 Read NORC's public-use codebook

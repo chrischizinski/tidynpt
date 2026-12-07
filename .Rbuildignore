@@ -8,3 +8,4 @@
 ^vignettes/articles$
 ^data-raw$
 ^DATA_HANDLING\.md$
+^pkgdown$

@@ -1,0 +1,70 @@
+/* Theme touches that bslib variables don't reach. Colours match the hex. */
+
+.navbar {
+  border-bottom: 4px solid #6B8E3E;
+}
+
+.navbar-brand {
+  font-family: "Outfit", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Home page: give the logo room and a soft shadow. */
+img.logo {
+  width: 120px;
+  filter: drop-shadow(0 4px 8px rgba(3, 57, 42, 0.25));
+}
+
+h1, h2, h3 {
+  color: #03392A;
+}
+
+h2 {
+  border-bottom: 2px solid #E9EFE3;
+  padding-bottom: 0.3rem;
+  margin-top: 2rem;
+}
+
+/* Code blocks on a warm cream, matching the sticker's lettering. */
+pre {
+  background-color: #FCF7ED;
+  border: 1px solid #EDE3CF;
+  border-left: 4px solid #76B7CF;
+  border-radius: 0.5rem;
+}
+
+/* Reference index: section headers as clear bands. */
+.template-reference-index h2 {
+  background-color: #E9EFE3;
+  border-bottom: none;
+  border-left: 5px solid #144C4B;
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.template-reference-index dt code,
+.template-reference-index dt code a {
+  color: #144C4B;
+  font-weight: 600;
+  background: none;
+}
+
+/* Sidebar headings in the deep green. */
+aside h2 {
+  font-size: 1.05rem;
+  color: #144C4B;
+  border-bottom: none;
+}
+
+footer {
+  border-top: 4px solid #6B8E3E;
+  background-color: #03392A;
+  color: #E9EFE3;
+  padding-top: 1rem;
+}
+
+footer a,
+footer a:hover {
+  color: #FDCA5D;
+}
