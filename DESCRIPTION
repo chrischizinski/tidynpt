@@ -26,6 +26,8 @@ Imports:
     tools,
     utils
 Suggests:
+    ggplot2,
+    scales,
     testthat (>= 3.2.0),
     withr,
     writexl,

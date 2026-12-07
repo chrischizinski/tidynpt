@@ -34,6 +34,13 @@ home:
   sidebar:
     structure: [links, license, citation, authors, dev]
 
+articles:
+  - title: Get started
+    navbar: ~
+    contents:
+      - articles/walkthrough
+      - articles/weighted-analysis
+
 reference:
   - title: Get the data
     desc: >
