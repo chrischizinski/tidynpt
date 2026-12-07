@@ -66,12 +66,22 @@ A tibble.
   columns, such as `BGHUNT`, that the SPSS file labels. The table adds
   those rows, with the SPSS file's label, and `label_source` marks the
   columns. The package adds three columns: `value_num`, the code as a number
-  (`NA` if the code is not numeric); `value_type`, `"nonresponse"` for
-  codes [get_tracker()] turns into `NA` by default and `"response"`
-  otherwise; and `label_clean`, the label without NORC's code prefix, as
+  (`NA` if the code is not numeric); `value_type`; and `label_clean`, the label without NORC's code prefix, as
   [get_tracker()] returns it. Columns without value labels, such as day
   and trip counts, have no rows. So `OBSERVE_TRIPS` has none, although
   [get_tracker()] turns its unlabeled `999` into `NA`.
+
+  `value_type` is one of:
+
+  * `"nonresponse"`, such as `99 - DON'T KNOW/SKIPPED/REFUSED`. These are
+    the only codes [get_tracker()] turns into `NA` by default.
+  * `"unsure"`, an answer option labelled "Unsure", such as `77` in
+    `F_SONAR`. It is a real answer and is kept.
+  * `"top_code"`, the only labelled value in a column of plain numbers,
+    whose label marks it as open-ended, such as `90` in `AGE` ("90 years
+    old or older"). It is kept, but it stands for that value or more.
+  * `"response"`, any other answer. This includes the top band of a set of
+    categories, such as `HINCOME`'s "$200,000 or more".
 }
 \description{
 Read NORC's public-use codebook

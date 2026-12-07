@@ -51,12 +51,22 @@
 #'   columns, such as `BGHUNT`, that the SPSS file labels. The table adds
 #'   those rows, with the SPSS file's label, and `label_source` marks the
 #'   columns. The package adds three columns: `value_num`, the code as a number
-#'   (`NA` if the code is not numeric); `value_type`, `"nonresponse"` for
-#'   codes [get_tracker()] turns into `NA` by default and `"response"`
-#'   otherwise; and `label_clean`, the label without NORC's code prefix, as
+#'   (`NA` if the code is not numeric); `value_type`; and `label_clean`, the label without NORC's code prefix, as
 #'   [get_tracker()] returns it. Columns without value labels, such as day
 #'   and trip counts, have no rows. So `OBSERVE_TRIPS` has none, although
 #'   [get_tracker()] turns its unlabeled `999` into `NA`.
+#'
+#'   `value_type` is one of:
+#'
+#'   * `"nonresponse"`, such as `99 - DON'T KNOW/SKIPPED/REFUSED`. These are
+#'     the only codes [get_tracker()] turns into `NA` by default.
+#'   * `"unsure"`, an answer option labelled "Unsure", such as `77` in
+#'     `F_SONAR`. It is a real answer and is kept.
+#'   * `"top_code"`, the only labelled value in a column of plain numbers,
+#'     whose label marks it as open-ended, such as `90` in `AGE` ("90 years
+#'     old or older"). It is kept, but it stands for that value or more.
+#'   * `"response"`, any other answer. This includes the top band of a set of
+#'     categories, such as `HINCOME`'s "$200,000 or more".
 #' @export
 tracker_codebook <- function(
   year = NULL,
@@ -116,16 +126,44 @@ read_values <- function(path, year) {
   values <- rbind(values, missing)
   values <- values[order(match(values$name, unique(values$name))), ]
 
-  dplyr::mutate(
+  values <- dplyr::mutate(
     values,
     value_num = suppressWarnings(as.numeric(.data$value)),
-    value_type = dplyr::if_else(
-      grepl(reserved_label, .data$value_label, ignore.case = TRUE),
-      "nonresponse",
-      "response"
-    ),
-    label_clean = strip_prefix_text(.data$value_label, .data$value_num)
+    label_clean = strip_prefix_text(.data$value_label, .data$value_num),
+    value_type = dplyr::case_when(
+      grepl(reserved_label, .data$value_label, ignore.case = TRUE) ~
+        "nonresponse",
+      grepl("^unsure$", trimws(.data$label_clean), ignore.case = TRUE) ~
+        "unsure",
+      .default = "response"
+    )
   )
+  values <- values[c(
+    "name",
+    "value",
+    "value_label",
+    "value_num",
+    "value_type",
+    "label_clean"
+  )]
+
+  # A top code is the only labelled answer in a column of plain numbers,
+  # such as AGE's "90 years old or older". The top band of a set of
+  # categories, such as HINCOME's "$200,000 or more", is an ordinary answer.
+  answers <- stats::ave(
+    values$value_type != "nonresponse",
+    values$name,
+    FUN = sum
+  )
+  open_ended <- grepl(
+    "\\bor (older|more|over)$|\\band (older|over)$|\\+$",
+    trimws(values$label_clean),
+    ignore.case = TRUE
+  )
+  values$value_type[
+    values$value_type == "response" & answers == 1 & open_ended
+  ] <- "top_code"
+  values
 }
 
 label_tag <- "^\\[([^]]*)\\]"
@@ -161,7 +199,7 @@ describe_variables <- function(variables, values, year) {
   readable <- readable_names(year)
   variables$name_readable <- unname(readable[variables$name])
 
-  response <- values[values$value_type == "response", ]
+  response <- values[values$value_type != "nonresponse", ]
   variables$value_scheme <- vapply(
     variables$name,
     function(name) {
