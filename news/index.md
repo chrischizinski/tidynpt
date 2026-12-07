@@ -2,6 +2,14 @@
 
 ## tidynpt 0.0.0.9000
 
+- `tracker_codebook(table = "values")` marks two more kinds of code in
+  `value_type`: `"unsure"` for “Unsure” answers (`77` in `F_SONAR`,
+  `TS_TIMERANGE`, and `TS_CLOSEST`) and `"top_code"` for `AGE`’s `90`,
+  which stands for 90 or older. Both are kept by
+  [`get_tracker()`](https://chrischizinski.com/tidynpt/reference/get_tracker.md);
+  only `"nonresponse"` becomes `NA`. Code that selected
+  `value_type == "response"` now leaves these rows out.
+
 - [`tracker_codebook()`](https://chrischizinski.com/tidynpt/reference/tracker_codebook.md)
   variables gain `value_scheme` (whether yes/no is coded 0/1 or 1/2,
   other categories, or plain values), `has_nonresponse` (whether
