@@ -2,6 +2,12 @@
 
 ## tidynpt 0.0.0.9000
 
+- New walkthrough article reads the 2025 data, finds and cleans
+  variables, reproduces NORC’s published fishing total, and plots
+  participation by activity and age and barriers to fishing. The same
+  code is installed as
+  `system.file("scripts", "walkthrough.R", package = "tidynpt")`.
+
 - [`tracker_recode_check_all()`](https://chrischizinski.com/tidynpt/reference/tracker_recode_check_all.md)
   also sets `RACE1`-`RACE6` to `NA` where NORC’s `RACE` flag is `0`,
   meaning no race was chosen. In 2025 that is 37 rows, mostly children,

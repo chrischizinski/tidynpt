@@ -41,7 +41,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/weighted-analysis.html">Weighted analysis with srvyr</a></li>
+<li><a class="dropdown-item" href="../articles/walkthrough.html">A walkthrough of the 2025 tracker data</a></li>
+    <li><a class="dropdown-item" href="../articles/weighted-analysis.html">Weighted analysis with srvyr</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -95,7 +96,7 @@ with the weight alone.</p>
 <code><a href="../reference/estimate_tracker.html">estimate_tracker()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
 <span><span class="co">#&gt;    anglers anglers_se</span></span>
 <span><span class="co">#&gt;      &lt;dbl&gt;      &lt;dbl&gt;</span></span>
@@ -112,18 +113,18 @@ sample.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Right: the design still knows about everyone who was sampled.</span></span>
 <span><span class="va">design</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">AGE</span> <span class="op">&gt;=</span> <span class="fl">16</span>, <span class="va">AGE</span> <span class="op">&lt;=</span> <span class="fl">90</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">AGE</span> <span class="op">&gt;=</span> <span class="fl">16</span>, <span class="va">AGE</span> <span class="op">&lt;=</span> <span class="fl">90</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; anglers 41174809, standard error 588426</span></span>
 <span></span>
 <span><span class="co"># Wrong: the standard error is too small.</span></span>
 <span><span class="va">tracker</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">AGE</span> <span class="op">&gt;=</span> <span class="fl">16</span>, <span class="va">AGE</span> <span class="op">&lt;=</span> <span class="fl">90</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">as_survey_design</span><span class="op">(</span>weights <span class="op">=</span> <span class="va">PERWGT</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; anglers 41174809, standard error 582941</span></span></code></pre></div>
 <p>The gap is about 1% for this large group and grows as the group gets
-smaller. <code>group_by()</code> on the design is safe for the same
+smaller. <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by()</a></code> on the design is safe for the same
 reason.</p>
 </div>
 <div class="section level2">
@@ -137,7 +138,7 @@ people among the population but not among anglers, which is what
 people who answered.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
 <span>    <span class="co"># Share of everyone, nonresponse counted as not fishing.</span></span>
 <span>    fished <span class="op">=</span> <span class="fu">survey_mean</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    <span class="co"># Share of those who answered.</span></span>
@@ -154,9 +155,9 @@ directly. Convert them to factors if you want region names rather than
 codes in the output.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>AFWA_REGION <span class="op">=</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">as_factor</a></span><span class="op">(</span><span class="va">AFWA_REGION</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">AFWA_REGION</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>AFWA_REGION <span class="op">=</span> <span class="fu">haven</span><span class="fu">::</span><span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">as_factor</a></span><span class="op">(</span><span class="va">AFWA_REGION</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">AFWA_REGION</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>anglers <span class="op">=</span> <span class="fu">survey_total</span><span class="op">(</span><span class="va">USFISH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="read-the-standard-errors-with-care">Read the standard errors with care<a class="anchor" aria-label="anchor" href="#read-the-standard-errors-with-care"></a>

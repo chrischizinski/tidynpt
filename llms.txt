@@ -7,6 +7,12 @@ tibbles for tidyverse workflows.
 
 Documentation: <https://chrischizinski.com/tidynpt/>
 
+For a worked example, from reading the data to plotting participation
+and barriers to fishing, see the
+[walkthrough](https://chrischizinski.com/tidynpt/articles/walkthrough.html).
+The same code is installed as a script:
+`file.edit(system.file("scripts", "walkthrough.R", package = "tidynpt"))`.
+
 Install the development version from GitHub with
 [pak](https://pak.r-lib.org/):
 
@@ -181,7 +187,9 @@ check-all questions into missing values.
 
 # Articles
 
-### All vignettes
+### Get started
 
+- [A walkthrough of the 2025 tracker
+  data](https://chrischizinski.com/tidynpt/articles/walkthrough.md):
 - [Weighted analysis with
   srvyr](https://chrischizinski.com/tidynpt/articles/weighted-analysis.md):

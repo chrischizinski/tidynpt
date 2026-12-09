@@ -62,7 +62,9 @@ tracker |>
 ```
 
 The gap is about 1% for this large group and grows as the group gets
-smaller. `group_by()` on the design is safe for the same reason.
+smaller.
+[`group_by()`](https://dplyr.tidyverse.org/reference/group_by.html) on
+the design is safe for the same reason.
 
 ## Keep nonresponse in the denominator
 
