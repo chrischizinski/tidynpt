@@ -1,5 +1,11 @@
 # tidynpt 0.0.0.9000
 
+* New `tracker_share()` gives the weighted share of people who answered yes,
+  for use in `summarise()`, so participation rates for any activity come
+  from one function. Like `estimate_tracker()`, it keeps people who didn't
+  answer in the denominator. It refuses answer labels and categorical codes,
+  which would otherwise count as "no" and give a share of 0.
+
 * New variables article lists every column in the 2025 data in a table
   you can search and filter by section and coding, with each column's
   answer codes one click away.

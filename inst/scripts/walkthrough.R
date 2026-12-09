@@ -106,21 +106,21 @@ people |>
 # How many people took part in each activity ----
 
 # A participation rate here is the weighted share of all US residents aged 6
-# and older who said yes. Like `estimate_tracker()`, it keeps people who
-# didn't answer in the denominator. The question is answered by nearly
+# and older who said yes, which `tracker_share()` calculates inside
+# `summarise()`. Like `estimate_tracker()`, it keeps people who didn't answer
+# in the denominator. The question is answered by nearly
 # everyone, so the choice barely moves these rates.
-
-share <- function(answer, weight) {
-  sum(weight[answer %in% 1]) / sum(weight)
-}
 
 activities <- people |>
   summarise(
-    Fishing = share(fish_2025, weight),
-    Hunting = share(hunt_2025, weight),
-    "Wildlife watching" = share(home_2025 %in% 1 | afh_2025 %in% 1, weight),
-    "Target shooting" = share(target_2025, weight),
-    Archery = share(archery_2025, weight)
+    Fishing = tracker_share(fish_2025, weight),
+    Hunting = tracker_share(hunt_2025, weight),
+    "Wildlife watching" = tracker_share(
+      home_2025 %in% 1 | afh_2025 %in% 1,
+      weight
+    ),
+    "Target shooting" = tracker_share(target_2025, weight),
+    Archery = tracker_share(archery_2025, weight)
   ) |>
   pivot_longer(everything(), names_to = "activity", values_to = "rate")
 activities
@@ -167,7 +167,7 @@ by_age <- people |>
   ) |>
   filter(!is.na(age_band)) |>
   group_by(age_band) |>
-  summarise(rate = share(fish_2025, weight), people = n())
+  summarise(rate = tracker_share(fish_2025, weight), people = n())
 by_age
 
 ggplot(by_age, aes(age_band, rate)) +
@@ -209,7 +209,7 @@ barrier_shares <- people |>
   ) |>
   filter(!is.na(answer)) |>
   group_by(name_readable) |>
-  summarise(serious = sum(weight[answer %in% 1:2]) / sum(weight)) |>
+  summarise(serious = tracker_share(answer %in% 1:2, weight)) |>
   left_join(
     select(codebook, name_readable, label_short),
     by = "name_readable"
