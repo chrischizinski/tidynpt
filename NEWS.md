@@ -1,5 +1,11 @@
 # tidynpt 0.0.0.9000
 
+* New `tracker_share()` gives the weighted share of people who answered yes,
+  for use in `summarise()`, so participation rates for any activity come
+  from one function. Like `estimate_tracker()`, it keeps people who didn't
+  answer in the denominator. It refuses answer labels and categorical codes,
+  which would otherwise count as "no" and give a share of 0.
+
 * New walkthrough article reads the 2025 data, finds and cleans variables,
   reproduces NORC's published fishing total, and plots participation by
   activity and age and barriers to fishing. The same code is installed as
