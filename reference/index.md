@@ -48,3 +48,5 @@ check-all questions into missing values.
 
 - [`estimate_tracker()`](https://chrischizinski.com/tidynpt/reference/estimate_tracker.md)
   : Estimate fishing participation counts
+- [`tracker_share()`](https://chrischizinski.com/tidynpt/reference/tracker_share.md)
+  : Weighted share of people who answered yes
