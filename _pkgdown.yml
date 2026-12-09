@@ -40,6 +40,10 @@ articles:
     contents:
       - articles/walkthrough
       - articles/weighted-analysis
+  - title: Reference tables
+    navbar: Reference tables
+    contents:
+      - articles/variables
 
 reference:
   - title: Get the data

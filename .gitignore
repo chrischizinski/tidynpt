@@ -63,3 +63,7 @@ db_connection.R
 # Package metadata: column names only, no records
 !inst/extdata/check_all_*.csv
 !inst/extdata/readable_names_*.csv
+# Codebook extract the variables article reads: names, question text, and
+# answer labels, no records
+!vignettes/articles/variables-*.csv
+!vignettes/articles/values-*.csv

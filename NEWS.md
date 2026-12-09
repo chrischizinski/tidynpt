@@ -1,5 +1,9 @@
 # tidynpt 0.0.0.9000
 
+* New variables article lists every column in the 2025 data in a table
+  you can search and filter by section and coding, with each column's
+  answer codes one click away.
+
 * New walkthrough article reads the 2025 data, finds and cleans variables,
   reproduces NORC's published fishing total, and plots participation by
   activity and age and barriers to fishing. The same code is installed as

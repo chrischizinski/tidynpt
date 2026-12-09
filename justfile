@@ -11,3 +11,8 @@ test:
 walkthrough:
     R CMD INSTALL --no-test-load . >/dev/null
     Rscript data-raw/walkthrough.R
+
+# Rebuild the codebook extract that the variables article reads.
+variables:
+    R CMD INSTALL --no-test-load . >/dev/null
+    Rscript data-raw/variables.R
