@@ -27,6 +27,8 @@ Imports:
     utils
 Suggests:
     ggplot2,
+    htmltools,
+    reactable,
     scales,
     testthat (>= 3.2.0),
     withr,

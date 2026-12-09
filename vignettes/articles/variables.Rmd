@@ -1,0 +1,157 @@
+---
+title: "Variables in the 2025 tracker data"
+---
+
+<!--
+The data in this article are precomputed: NORC's archive isn't available
+where the site is built. variables-2025.csv and values-2025.csv are
+extracted from the codebook by `just variables`; this file reads them.
+-->
+
+```{css, echo = FALSE}
+/* The table needs the page's full width; this article has no sidebar. */
+.template-article > .row > main { flex: 0 0 100%; max-width: 100%; width: 100%; }
+.rt-td.nowrap { white-space: nowrap; }
+```
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(htmltools)
+library(reactable)
+```
+
+This table lists every column in the 2025 public-use file, with its
+question wording, its section of the survey, and how its answers are coded.
+Type in the search box to look across all columns, use the boxes under each
+heading to filter one column, and click a row to see its answer codes.
+
+The table comes from `tracker_codebook()`, which gives you the same
+information in R:
+
+```{r, echo = TRUE, eval = FALSE}
+library(tidynpt)
+
+tracker_codebook(year = 2025)
+tracker_codebook(year = 2025, table = "values")
+
+# Or search names and question text
+tracker_lookup("lingcod", year = 2025)
+```
+
+**Variable** is NORC's column name. **Readable name** is the name you get
+with `get_tracker(names = "readable")`. **Coding** is `value_scheme`:
+`yes_no_01` and `yes_no_12` are yes/no questions coded 1 = yes and 0 or
+2 = no, `categorical` columns have labelled answer codes, and `unlabelled`
+columns hold numbers or identifiers.
+
+```{r table}
+variables <- read.csv("variables-2025.csv", na.strings = "")
+values <- read.csv("values-2025.csv", na.strings = "")
+values_by_name <- split(values, values$variable)
+
+# A dropdown filter that matches the whole value, for columns with a few
+# fixed values.
+select_filter <- function(table_id) {
+  function(values, name) {
+    tags$select(
+      onchange = sprintf(
+        "Reactable.setFilter('%s', '%s', event.target.value || undefined)",
+        table_id,
+        name
+      ),
+      tags$option(value = "", "All"),
+      lapply(sort(unique(values)), tags$option),
+      `aria-label` = sprintf("Filter %s", name),
+      style = "width: 100%; height: 28px;"
+    )
+  }
+}
+exact_match <- JS(
+  "function(rows, columnId, filterValue) {
+    return rows.filter(function(row) {
+      return row.values[columnId] === filterValue;
+    });
+  }"
+)
+
+answer_codes <- function(index) {
+  variable <- variables[index, ]
+  codes <- values_by_name[[variable$variable]]
+  notes <- tags$p(
+    if (!is.na(variable$family)) {
+      tagList("Family: ", tags$code(variable$family), ". ")
+    },
+    if (variable$has_nonresponse) {
+      "get_tracker() turns this column's nonresponse codes into NA."
+    } else {
+      "No nonresponse codes."
+    }
+  )
+  if (is.null(codes)) {
+    return(div(
+      style = "padding: 0.5rem 1rem;",
+      notes,
+      tags$p("Values are numbers or identifiers, with no labelled codes.")
+    ))
+  }
+  div(
+    style = "padding: 0.5rem 1rem;",
+    notes,
+    reactable(
+      codes[, c("value", "label_clean", "value_type")],
+      columns = list(
+        value = colDef(name = "Code", width = 80),
+        label_clean = colDef(name = "Answer", minWidth = 280),
+        value_type = colDef(name = "Type", width = 120)
+      ),
+      pagination = FALSE,
+      compact = TRUE,
+      outlined = TRUE,
+      fullWidth = FALSE
+    )
+  )
+}
+
+reactable(
+  variables[, c("variable", "name_readable", "label", "section", "value_scheme")],
+  elementId = "variables",
+  searchable = TRUE,
+  filterable = TRUE,
+  highlight = TRUE,
+  striped = TRUE,
+  compact = TRUE,
+  defaultPageSize = 25,
+  showPageSizeOptions = TRUE,
+  pageSizeOptions = c(25, 50, 100, 500),
+  onClick = "expand",
+  rowStyle = list(cursor = "pointer"),
+  details = answer_codes,
+  columns = list(
+    variable = colDef(
+      name = "Variable",
+      minWidth = 140,
+      class = "nowrap",
+      style = list(fontFamily = "var(--bs-font-monospace)")
+    ),
+    name_readable = colDef(
+      name = "Readable name",
+      minWidth = 200,
+      class = "nowrap",
+      style = list(fontFamily = "var(--bs-font-monospace)")
+    ),
+    label = colDef(name = "Question", minWidth = 360),
+    section = colDef(
+      name = "Section",
+      minWidth = 130,
+      filterInput = select_filter("variables"),
+      filterMethod = exact_match
+    ),
+    value_scheme = colDef(
+      name = "Coding",
+      minWidth = 110,
+      filterInput = select_filter("variables"),
+      filterMethod = exact_match
+    )
+  )
+)
+```
