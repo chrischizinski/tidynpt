@@ -22,10 +22,11 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 
-# All charts share one theme and one colour, a teal from the package's hex
-# sticker. Each chart shows a single measure, so one colour is enough.
+# All charts share a theme and use a teal fill from the package's hex sticker
+# with a darker teal outline.
 
 teal <- "#00897B"
+teal_border <- "#00534A"
 ink <- "#1E2B26"
 
 theme_tracker <- function() {
@@ -126,7 +127,7 @@ activities <- people |>
 activities
 
 ggplot(activities, aes(rate, reorder(activity, rate))) +
-  geom_col(fill = teal, width = 0.6) +
+  geom_col(fill = teal, colour = teal_border, linewidth = 0.45, width = 0.6) +
   geom_text(
     aes(label = scales::percent(rate, accuracy = 1)),
     hjust = -0.2,
@@ -171,7 +172,7 @@ by_age <- people |>
 by_age
 
 ggplot(by_age, aes(age_band, rate)) +
-  geom_col(fill = teal, width = 0.65) +
+  geom_col(fill = teal, colour = teal_border, linewidth = 0.45, width = 0.65) +
   scale_y_continuous(
     labels = scales::label_percent(),
     expand = expansion(mult = c(0, 0.08))
@@ -218,7 +219,7 @@ barrier_shares <- people |>
 barrier_shares
 
 ggplot(barrier_shares, aes(serious, reorder(label_short, serious))) +
-  geom_col(fill = teal, width = 0.65) +
+  geom_col(fill = teal, colour = teal_border, linewidth = 0.45, width = 0.65) +
   geom_text(
     aes(label = scales::percent(serious, accuracy = 1)),
     hjust = -0.2,
