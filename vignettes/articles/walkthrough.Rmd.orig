@@ -54,11 +54,12 @@ library(tidyr)
 library(ggplot2)
 ```
 
-All charts share one theme and one colour, a teal from the package's hex
-sticker. Each chart shows a single measure, so one colour is enough.
+All charts share a theme and use a teal fill from the package's hex sticker
+with a darker teal outline.
 
 ```{r theme}
 teal <- "#00897B"
+teal_border <- "#00534A"
 ink <- "#1E2B26"
 
 theme_tracker <- function() {
@@ -175,7 +176,7 @@ activities
 
 ```{r plot-activities, fig.height = 3.4, fig.alt = "Horizontal bar chart of 2025 participation rates. Wildlife watching is highest, followed by fishing, target shooting, archery, and hunting."}
 ggplot(activities, aes(rate, reorder(activity, rate))) +
-  geom_col(fill = teal, width = 0.6) +
+  geom_col(fill = teal, colour = teal_border, linewidth = 0.45, width = 0.6) +
   geom_text(
     aes(label = scales::percent(rate, accuracy = 1)),
     hjust = -0.2,
@@ -224,7 +225,7 @@ by_age
 
 ```{r plot-age, fig.alt = "Column chart of the share of each age band that fished in 2025, from ages 6 to 15 through 65 and older."}
 ggplot(by_age, aes(age_band, rate)) +
-  geom_col(fill = teal, width = 0.65) +
+  geom_col(fill = teal, colour = teal_border, linewidth = 0.45, width = 0.65) +
   scale_y_continuous(
     labels = scales::label_percent(),
     expand = expansion(mult = c(0, 0.08))
@@ -275,7 +276,7 @@ barrier_shares
 
 ```{r plot-barriers, fig.height = 5.2, fig.alt = "Ranked horizontal bar chart of the share of past anglers who say each of 14 barriers prevents them from fishing a great deal or quite a bit."}
 ggplot(barrier_shares, aes(serious, reorder(label_short, serious))) +
-  geom_col(fill = teal, width = 0.65) +
+  geom_col(fill = teal, colour = teal_border, linewidth = 0.45, width = 0.65) +
   geom_text(
     aes(label = scales::percent(serious, accuracy = 1)),
     hjust = -0.2,
